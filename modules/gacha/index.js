@@ -7,16 +7,20 @@
  * 这一层是唯一会 `throw ValidationError` 的地方；参数非法不抛错也不回复，
  * 直接 `return true` 静默（设计文档 §二）。
  */
+import { config } from "../../components/config.js"
 import { renderImageOnly, TPL } from "../../components/render.js"
 import { loadPeriods, pickCurrent, remainingDays } from "./calendar.js"
 import { saveTable } from "./income.js"
 import { PINK_KIND, clearPink, mergePink, parsePinkMessage } from "./parse.js"
+import { currentPool } from "./pool.js"
 import { PROB_KIND, parseProbabilityMessage, probabilityBoard } from "./probability.js"
 import { DATA_VERSION, VERSIONS } from "./rules.js"
 import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
+import { mutateSim, readSim, remainingOf, stateOf } from "./sim-store.js"
 import { defaultGacha, mutateUser, readUser } from "./store.js"
+import { drawTen, summarize } from "./ten.js"
 import { pinkQueryText } from "./text.js"
-import { pinkData, saveData, settingsData } from "./view.js"
+import { pinkData, saveData, settingsData, tenData } from "./view.js"
 
 /** 发命令的人 */
 const qqOf = e => String(e?.user_id ?? e?.sender?.user_id ?? "").trim()
@@ -88,6 +92,80 @@ export async function probabilityCalc(ctx, e, msg) {
     return true
   }
   return renderImageOnly(ctx, e, TPL.gachaProbability, () => board)
+}
+
+/** 正在出图的十连（群 + 人）：重复请求静默结束（设计文档 §五.4） */
+const pendingTen = new Set()
+
+/** `#十连[角色|武器][1|2]` → 池别与第几个 UP（0 起） */
+export function parseTen(msg) {
+  const text = String(msg ?? "").trim()
+  if (!/^#十连(?:角色|武器)?[12]?$/.test(text)) return null
+  const pool = text.includes("武器") ? "武器" : "角色"
+  const order = /[12]$/.exec(text)?.[0]
+  /** 缺省抽第 2 个 UP（设计文档 §二） */
+  return { pool, target: order ? Number(order) - 1 : 1 }
+}
+
+/**
+ * `#十连`：模拟十连
+ *
+ * 流程与失败语义按设计文档 §五.4：
+ *   登记处理中 → 读档核余量 → 内存模拟 → 出图成功后才扣次与推进状态。
+ * 出图失败不扣次、不推进；发送成功但落盘失败则这次不推进（下次重新读档）。
+ */
+export async function ten(ctx, e, msg) {
+  const parsed = parseTen(msg)
+  if (!parsed) return false
+
+  const gid = String(ctx?.groupId ?? "").trim()
+  /** 十连仅群内使用 */
+  if (!gid) return false
+  const qq = qqOf(e)
+  if (!qq) return true
+
+  const key = `${gid}:${qq}`
+  if (pendingTen.has(key)) return true
+  pendingTen.add(key)
+  try {
+    const entry = await currentPool()
+    if (!entry) {
+      await ctx.reply("当前卡池数据没读到，十连先不开。")
+      return true
+    }
+
+    const sim = readSim(gid)
+    const user = sim.users[qq] ?? {}
+    const remaining = remainingOf(user, config?.gacha?.simDaily, Boolean(e?.isMaster))
+    if (remaining <= 0) {
+      await ctx.reply("今天的十连次数用完了。")
+      return true
+    }
+
+    const list = parsed.pool === "角色" ? entry.char5 : entry.weapon5
+    const target = Math.min(Math.max(parsed.target, 0), Math.max(0, list.length - 1))
+    const { draws, next } = drawTen({ state: stateOf(user, parsed.pool), entry, target })
+    const summary = summarize(draws)
+
+    const sent = await renderImageOnly(ctx, e, TPL.gachaTen, () =>
+      tenData(draws, summary, {
+        remaining: Number.isFinite(remaining) ? remaining - 1 : Infinity,
+        pool: parsed.pool,
+      }),
+    )
+    /** 图没发出去：不扣次、不推进 */
+    if (!sent) return true
+
+    await mutateSim(gid, async data => {
+      const saved = (data.users[qq] ??= { count: 0, state: {} })
+      saved.count = (Number(saved.count) || 0) + 1
+      saved.state = { ...(saved.state ?? {}), [parsed.pool]: next }
+      return true
+    })
+    return true
+  } finally {
+    pendingTen.delete(key)
+  }
 }
 
 /** `#攒抽`：四档 × 版本列表，外加激励两行 */

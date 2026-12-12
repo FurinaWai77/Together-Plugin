@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{title}}</title>
+  {{if miaoReady}}
+  <link rel="preload" href="{{fontBody}}" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="{{fontNumber}}" as="font" type="font/woff" crossorigin />
+  {{/if}}
+  <link rel="stylesheet" type="text/css" href="{{themeBaseCss}}" />
+  <link rel="stylesheet" type="text/css" href="{{themeComponentsCss}}" />
+  <style>
+    {{@themeFontFace}}
+    :root {
+      {{@themeArt}}
+    }
+
+    /* 十连：两行五列卡面，星级决定描边颜色 */
+    .ten-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ten-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .ten-card {
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .ten-card.stars-5 {
+      border-color: var(--gold);
+    }
+    .ten-card.stars-4 {
+      border-color: var(--line-strong, var(--line-soft));
+    }
+    .ten-card .star {
+      font-size: 15px;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .ten-card.stars-3 .star {
+      color: var(--muted);
+    }
+    .ten-card .name {
+      margin-top: 6px;
+      font-size: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .summary {
+      padding: 8px 2px 2px;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body class="page--elem" style="zoom:{{renderScale}}">
+  <div class="page page--elem">
+    <div class="page-inner">
+      <div class="card head-card">
+        <div class="header">
+          <div class="game-name">Together-Plugin · 抽卡</div>
+          <div class="title">{{title}}</div>
+          <div class="subtitle">{{subtitle}}</div>
+        </div>
+      </div>
+
+      <div class="card body-card">
+        <div class="ten-grid">
+          {{each rows row}}
+          <div class="ten-row">
+            {{each row card}}
+            <div class="ten-card stars-{{card.stars}}">
+              <div class="star">{{card.stars}}★</div>
+              <div class="name">{{card.name}}</div>
+            </div>
+            {{/each}}
+          </div>
+          {{/each}}
+        </div>
+        <div class="summary">{{summary}}</div>
+      </div>
+
+      <div class="page-tip">{{tip}}</div>
+
+      <div class="card foot-card">
+        <div class="copyright">Created By {{yunzaiName}} <span class="version">{{yunzaiVersion}}</span> &amp; Together-Plugin <span class="version">{{version}}</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

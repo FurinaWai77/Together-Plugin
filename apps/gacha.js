@@ -19,6 +19,7 @@ export class TogetherGacha extends AppBase {
       priority: PRIORITY,
       rule: [
         /** 顺序即匹配顺序：清空与查询各有独立前缀，不会与记录规则打架 */
+        { reg: REG.gachaTen, fnc: "gachaTen" },
         { reg: REG.gachaSaveSettings, fnc: "gachaSaveSettings" },
         { reg: REG.gachaProbability, fnc: "gachaProbability" },
         { reg: REG.gachaSave, fnc: "gachaSave" },
@@ -44,6 +45,11 @@ export class TogetherGacha extends AppBase {
   async gachaPinkClear() {
     if (!this.enabled()) return false
     return this.safe(async () => gacha.pink(this, this.e, String(this.e?.msg ?? "")))
+  }
+
+  async gachaTen() {
+    if (!this.enabled()) return false
+    return this.safe(async () => gacha.ten(this, this.e, String(this.e?.msg ?? "")))
   }
 
   async gachaSave() {

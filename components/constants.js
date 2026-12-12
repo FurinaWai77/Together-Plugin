@@ -322,6 +322,17 @@ export const COMMANDS = [
     desc: "按抽数与保底状态算目标概率与分档",
   },
   {
+    key: "gachaTen",
+    module: "gacha",
+    cmd: "#十连 [角色|武器] [1|2]",
+    app: "gacha",
+    who: "所有人",
+    out: "图",
+    ready: true,
+    reg: /^#十连(?:角色|武器)?[12]?$/,
+    desc: "模拟十连，缺省角色池第 2 个 UP；每天限次",
+  },
+  {
     key: "gachaPinkClear",
     module: "gacha",
     cmd: "#清空粉球 原石",

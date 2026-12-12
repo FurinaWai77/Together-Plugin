@@ -1,3 +1,7 @@
+import { FIELD_RANGES } from "../components/config.js"
+
+const range = field => FIELD_RANGES[field] ?? {}
+
 /** 锅巴 schema：抽卡 */
 export function getSchema() {
   return [
@@ -5,8 +9,15 @@ export function getSchema() {
     {
       field: "gacha.enabled",
       label: "启用抽卡",
-      bottomHelpMessage: "关掉后 #粉球 / #清空粉球 / #我的粉球 都不响应；攒抽与概率随后续版本接进来",
+      bottomHelpMessage: "关掉后 #粉球 / #攒抽 / #抽卡概率 / #十连 都不响应",
       component: "Switch",
+    },
+    {
+      field: "gacha.simDaily",
+      label: "每人每天十连次数",
+      bottomHelpMessage: "填 0 表示不限；主人不受限制",
+      component: "InputNumber",
+      componentProps: { ...range("gacha.simDaily"), placeholder: "5" },
     },
   ]
 }

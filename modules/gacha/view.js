@@ -108,3 +108,28 @@ export function settingsData(save, current) {
     tip: "只改自己账号的预设；星尘不读余额，按每月 5 抽计",
   }
 }
+
+/**
+ * 十连结果：两行五列卡面
+ *
+ * @param {{stars:number, name:string}[]} draws
+ * @param {{five:number, four:number, fiveNames:string[]}} summary
+ * @param {{remaining:number, pool:string}} meta
+ */
+export function tenData(draws, summary, meta) {
+  const cards = draws.map(draw => ({
+    stars: draw.stars,
+    name: draw.name,
+    /** 五星/四星标一下星级颜色，模板按 stars 上色 */
+    art: "",
+  }))
+  return {
+    title: "模拟十连",
+    subtitle: `${meta.pool}池 · 今日剩余 ${Number.isFinite(meta.remaining) ? meta.remaining : "不限"} 次`,
+    summary: summary.five
+      ? `五星 ${summary.five} 个：${summary.fiveNames.join("、")}`
+      : `四星 ${summary.four} 个 · 未出五星`,
+    rows: [cards.slice(0, 5), cards.slice(5)],
+    tip: "模拟结果，不代表游戏内真实事件；不消耗任何资源",
+  }
+}

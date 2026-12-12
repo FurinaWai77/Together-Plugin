@@ -42,6 +42,8 @@ export const TPL = {
   gachaSettings: "gacha/settings",
   /** 抽卡概率：目标 + 五档门槛 + 平均 */
   gachaProbability: "gacha/probability",
+  /** 模拟十连：两行五列卡面 */
+  gachaTen: "gacha/ten",
 }
 
 /** 模板文件是否存在（测试与降级判断用，不触发渲染） */

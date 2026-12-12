@@ -58,6 +58,7 @@ export const DEFAULTS = {
   },
   gacha: {
     enabled: true,
+    simDaily: 5,
   },
 
 }
@@ -74,6 +75,7 @@ export const FIELD_RANGES = {
   "coop.goalMaxLength": { min: 4, max: 20, step: 1 },
   "coop.scheduleMaxDays": { min: 1, max: 30, step: 1 },
   "coop.remindBeforeMinutes": { min: 0, max: 120, step: 1 },
+  "gacha.simDaily": { min: 0, max: 20, step: 1 },
 }
 
 /** 全部配置字段（点分路径，顺序即锅巴面板顺序） */

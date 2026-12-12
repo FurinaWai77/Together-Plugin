@@ -1,6 +1,6 @@
 {
   "name": "together-plugin",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "联机 · 路线",
   "type": "module",
   "main": "index.js",
