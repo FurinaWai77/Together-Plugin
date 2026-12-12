@@ -48,6 +48,7 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 | `replies.test.mjs` | 参数提示、异常脱敏、群开关、两人联机流程、仅图片出口 |
 | `gacha-model.test.mjs` | 下一版的离线模型和验收样例，不向机器人注册任何规则 |
 | `gacha-parse.test.mjs` | 粉球解析：连写与空格等价、覆盖语义、`#原石1..12` 让行 genshin、清空只清点名字段、可抽数折算与余数 |
+| `gacha-ten-order.test.mjs` | 十连卡面顺序：按星级降序（五星→四星→三星），同星级内保持抽到的先后 |
 | `gacha-ten.test.mjs` | 模拟十连：命令解析、五星命名（目标/常驻/另一把 UP）、次数与换日、按池隔离的保底存储、跨日只清次数不清状态 |
 | `gacha-probability.test.mjs` | 抽卡概率：默认值、池别专属参数、抽数与垫抽范围、非法输入、百分比与份数折算、180 抽六行、目标 2 命 10.5% |
 | `gacha-income.test.mjs` | 攒抽计算：首充 13,080 与扣减、激励两轨按档相加、四档原石与折算、当前版本按剩余天数、跨度与设置落地 |

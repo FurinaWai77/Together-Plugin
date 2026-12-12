@@ -73,6 +73,12 @@ export function drawTen({ state, entry, target = 0, random = Math.random }) {
     return card
   })
 
+  /**
+   * 出图顺序：**五星在前、四星居中、三星在后**，同星级内保持抽到的先后
+   * （`Array.prototype.sort` 是稳定排序，所以组内顺序不会乱）
+   */
+  cards.sort((a, b) => b.stars - a.stars)
+
   return { cards, next: { ...next, pool, period: entry.period, target } }
 }
 
