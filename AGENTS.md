@@ -22,6 +22,8 @@
 
 两个业务模块（coop / route）互不 import，跨模块数据一律经 `apps/` 传。
 
+`modules/gacha/` 是 0.10.0 的抽卡模块：粉球已挂载（`apps/gacha.js` + 3 条命令 + 用户预设 `data/gacha/users/<qq>.json`，按 QQ 跨群存）；`model.js` 是**离线概率模型**。攒抽、攒抽设置、抽卡概率、十连按 `docs/模块-抽卡设计.md` 的顺序接入，**不要在 `apps/` 或 `COMMANDS` 里提前挂载**。
+
 `modules/route/` 是唯一**完全无状态**的业务模块：不读也不写 `data/`、不挂定时任务、不 import 其它模块，词条表是代码里的常量。
 
 `modules/update/` 不是业务模块：它只把 `#联机更新` 转发给框架的 `plugins/other/update.js`，**不许自己实现 git / 重启**（否则会和框架的行为分叉，漏掉「远程地址错误 / 合并冲突 / `package.json` 变了才装依赖」这些分支）。

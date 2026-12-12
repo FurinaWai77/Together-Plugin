@@ -34,6 +34,8 @@ export const TPL = {
   route: "route/menu",
   /** 路线总览：五条总览命令共用一个模板，按 `group.kind` 分支（0.6.0 起） */
   routeBoard: "route/board",
+  /** 抽卡：粉球四项折算（0.10.0 起） */
+  gachaPink: "gacha/pink",
 }
 
 /** 模板文件是否存在（测试与降级判断用，不触发渲染） */

@@ -18,6 +18,7 @@ import { log } from "../components/logger.js"
 import { pluginVersion, yunzaiName, yunzaiVersion } from "../components/version.js"
 import { getSchema as coopSchema } from "./coop.js"
 import { getSchema as routeSchema } from "./route.js"
+import { getSchema as gachaSchema } from "./gacha.js"
 
 export const WARN_FIELD = "_panel_warning"
 
@@ -76,7 +77,7 @@ export function supportGuoba() {
   return {
     pluginInfo,
     configInfo: {
-      schemas: withWarnBanner([...coopSchema(), ...routeSchema()]),
+      schemas: withWarnBanner([...coopSchema(), ...routeSchema(), ...gachaSchema()]),
 
       getConfigData() {
         const read = readCurrentConfigWithStatus()

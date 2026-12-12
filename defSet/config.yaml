@@ -28,3 +28,7 @@ route:
   # 路线查询总开关
   enabled: ${route_enabled}
 
+gacha:
+  # 抽卡与攒抽总开关
+  enabled: ${gacha_enabled}
+

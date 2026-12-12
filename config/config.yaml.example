@@ -29,3 +29,7 @@ coop:
 route:
   # 路线查询总开关
   enabled: true
+
+gacha:
+  # 抽卡与攒抽总开关
+  enabled: true

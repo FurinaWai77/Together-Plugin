@@ -56,6 +56,9 @@ export const DEFAULTS = {
   route: {
     enabled: true,
   },
+  gacha: {
+    enabled: true,
+  },
 
 }
 

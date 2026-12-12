@@ -81,6 +81,7 @@ check("命令清单里的 app 归属与真实挂载位置一致", () => {
   const expected = {
     coop: "TogetherCoop",
     route: "TogetherRoute",
+    gacha: "TogetherGacha",
     help: "TogetherHelp",
     admin: "TogetherAdmin",
     update: "TogetherUpdate",
@@ -114,6 +115,10 @@ check("每条 ready 命令的正则都能匹配自己的示例串", () => {
     routeMenu: "#锄地指令",
     routeLimits: "#上限与刷新",
     routeMining: "#锄地挖矿指令",
+    gachaPink: "#粉球 20 原石 15000 星辉 20",
+    gachaPinkClear: "#清空粉球 原石",
+    gachaPinkQuery: "#我的粉球",
+    gachaSwitch: "#抽卡开关",
     routeGather: "#单人采集指令",
     routeStarter: "#萌新锄地指南",
     routeTips: "#锄地技巧收录整合",
@@ -162,12 +167,12 @@ check("#锄地指令 与 #锄地挖矿指令 各走各的（都靠 `$` 锚定区
   must(!REG.routeMining.test("#锄地指令"), "#锄地挖矿指令 不该匹配 #锄地指令")
 })
 
-check("两个模块都在 MODULES 里，且每个模块的开关命令都 ready", () => {
+check("三个模块都在 MODULES 里，且每个模块的开关命令都 ready", () => {
   must(
-    same(MODULES, ["coop", "route"]),
-    `MODULES 应为 coop/route，实际 ${MODULES.join("、")}`,
+    same(MODULES, ["coop", "route", "gacha"]),
+    `MODULES 应为 coop/route/gacha，实际 ${MODULES.join("、")}`,
   )
-  for (const key of ["coopSwitch", "routeSwitch"]) {
+  for (const key of ["coopSwitch", "routeSwitch", "gachaSwitch"]) {
     const c = COMMANDS.find(x => x.key === key)
     must(c?.ready, `${key} 应标记为 ready`)
   }

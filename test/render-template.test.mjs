@@ -14,6 +14,7 @@ import { TPL, commonData, hasTpl, templateData, tplFile } from "../components/re
 import { COMMANDS } from "../components/constants.js"
 import { boardData } from "../modules/coop/view.js"
 import { menuData, boardData as routeBoardData } from "../modules/route/view.js"
+import { pinkData } from "../modules/gacha/view.js"
 import { helpData, helpText } from "../resources/help/help-cfg.js"
 import { createChecker, must, pluginRoot, readText } from "./_helper.mjs"
 
@@ -68,6 +69,7 @@ const DATA = {
 
   "route/menu": () => menuData({ groupName: "测试群" }),
   "route/board": () => routeBoardData("limits", { groupName: "测试群" }),
+  "gacha/pink": () => pinkData({ 粉球: 30, 原石: 12000, 结晶: 0, 星辉: 40, updatedAt: 1_800_000_000_000 }),
 }
 
 /**
@@ -281,7 +283,7 @@ check("帮助图只有一页，且包含全部三个分组（联机 / 路线 / �
   must(data.helpCfg && data.helpCfg.title, "帮助数据缺少 helpCfg.title")
   must(data.helpCfg.subTitle, "帮助数据缺少 helpCfg.subTitle")
   const groups = data.helpGroup.map(g => g.group)
-  for (const title of ["联机", "路线查询", "帮助与运维"]) {
+  for (const title of ["联机", "路线查询", "抽卡", "帮助与运维"]) {
     must(groups.includes(title), `帮助图缺少「${title}」分组，实际：${groups.join("、")}`)
   }
   /** 帮助命令本身只应有一条，别又拆成两页 */

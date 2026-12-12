@@ -4,6 +4,9 @@ import { PLUGIN_DSC, PLUGIN, PRIORITY, REG, MODULE_TITLES, MODULES } from "../co
 import { config, moduleEnabled } from "../components/config.js"
 import { readState, toggle } from "../components/state.js"
 
+/** 提示里要写的锅巴字段名（与 guoba/*.js 的 label 保持一致） */
+const SETTING_LABELS = { coop: "启用联机", route: "启用路线查询", gacha: "启用抽卡" }
+
 export class TogetherAdmin extends AppBase {
   constructor() {
     super({
@@ -14,6 +17,7 @@ export class TogetherAdmin extends AppBase {
       rule: [
         { reg: REG.coopSwitch, fnc: "coopSwitch", permission: "master" },
         { reg: REG.routeSwitch, fnc: "routeSwitch", permission: "master" },
+        { reg: REG.gachaSwitch, fnc: "gachaSwitch", permission: "master" },
       ],
     })
   }
@@ -24,6 +28,10 @@ export class TogetherAdmin extends AppBase {
 
   async routeSwitch() {
     return this.safe(() => this.switchModule("route"))
+  }
+
+  async gachaSwitch() {
+    return this.safe(() => this.switchModule("gacha"))
   }
 
   /**
@@ -42,7 +50,7 @@ export class TogetherAdmin extends AppBase {
 
     /** 全局配置关着的时候，群开关开着也没用，得说清楚 */
     if (next && !config[module].enabled) {
-      const label = module === "coop" ? "启用联机" : "启用路线查询"
+      const label = SETTING_LABELS[module] ?? module
       lines.push(`请先在锅巴面板打开「${label}」，本群才能使用。`)
     }
 

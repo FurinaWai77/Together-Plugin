@@ -21,6 +21,7 @@ export const helpCfg = {
 const GROUPS = [
   { module: "coop", title: "联机" },
   { module: "route", title: "路线查询" },
+  { module: "gacha", title: "抽卡" },
   { module: "meta", title: "帮助与运维" },
 ]
 
@@ -41,6 +42,7 @@ const GROUPS = [
 const HELP_ORDER = {
   coop: ["coopBoard", "coopJoin", "coopLeave", "coopFinish", "coopDissolve", "coopSwitch"],
   route: ["routeMenu", "routeSwitch"],
+  gacha: ["gachaPink", "gachaPinkClear", "gachaPinkQuery", "gachaSwitch"],
   meta: ["helpSelf", "updateSelf"],
 }
 
@@ -60,6 +62,10 @@ const HELP_DESC = {
   coopSwitch: "切换本群联机模块开关",
   routeMenu: "路线查询的总菜单",
   routeSwitch: "切换本群路线查询开关",
+  gachaPink: "记录粉球四项，按当前数量出图",
+  gachaPinkClear: "清空点名的字段，其余保留",
+  gachaPinkQuery: "查看已记录的粉球四项与当前可抽",
+  gachaSwitch: "切换本群抽卡开关",
   helpSelf: "查看本页帮助",
   updateSelf: "更新本插件（仅主人）",
 }

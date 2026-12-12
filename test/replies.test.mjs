@@ -33,7 +33,7 @@ await check("帮助和群开关回执不显示框架命令或配置键", async (
   assert.match(helpText(), /更新本插件（仅主人）/)
   const app = new TogetherAdmin()
   app.e = makeEvent({ groupId: "200000009" })
-  for (const [key, label] of [["coop", "启用联机"], ["route", "启用路线查询"]]) {
+  for (const [key, label] of [["coop", "启用联机"], ["route", "启用路线查询"], ["gacha", "启用抽卡"]]) {
     config[key].enabled = false
     await app.switchModule(key)
     config[key].enabled = true

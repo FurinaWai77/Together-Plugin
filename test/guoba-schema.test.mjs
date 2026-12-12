@@ -50,12 +50,12 @@ check("每个字段都有 label 与 component", () => {
   }
 })
 
-check("两个模块各有一个 SOFT_GROUP_BEGIN 分组头", () => {
+check("三个模块各有一个 SOFT_GROUP_BEGIN 分组头", () => {
   const heads = schemas.filter(s => s.component === "SOFT_GROUP_BEGIN").map(s => s.label)
-  must(heads.length === 2, `应有 2 个分组头，实际 ${heads.length}：${heads.join("、")}`)
+  must(heads.length === 3, `应有 3 个分组头，实际 ${heads.length}：${heads.join("、")}`)
   must(
-    same(heads, ["联机", "路线查询"]),
-    `分组头应为 联机 / 路线查询，实际 ${heads.join("、")}`,
+    same(heads, ["联机", "路线查询", "抽卡"]),
+    `分组头应为 联机 / 路线查询 / 抽卡，实际 ${heads.join("、")}`,
   )
 })
 

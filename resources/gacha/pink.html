@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{title}}</title>
+  {{if miaoReady}}
+  <link rel="preload" href="{{fontBody}}" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="{{fontNumber}}" as="font" type="font/woff" crossorigin />
+  {{/if}}
+  <link rel="stylesheet" type="text/css" href="{{themeBaseCss}}" />
+  <link rel="stylesheet" type="text/css" href="{{themeComponentsCss}}" />
+  <style>
+    {{@themeFontFace}}
+    :root {
+      {{@themeArt}}
+    }
+
+    /* 粉球页：页头 + 三行折算 + 合计条 + 页脚
+       （骨架、类名、字号与配色一律照 Meta-Plugin；颜色只引用 :root 令牌） */
+
+    /* 合计：大号数字，页头正中 */
+    .pink-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 0 2px;
+    }
+    .pink-total .value {
+      font-size: 56px;
+      line-height: 1.1;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .pink-total .unit {
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    /* 折算行：左侧名目，右侧抽数，余数挂在右侧小字 */
+    .pink-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 8px 2px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .pink-row:last-child {
+      border-bottom: none;
+    }
+    .pink-row .label {
+      flex: none;
+      width: 132px;
+      color: var(--muted);
+    }
+    .pink-row .detail {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pink-row .pulls {
+      flex: none;
+      min-width: 64px;
+      text-align: right;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .pink-row .note {
+      flex: none;
+      min-width: 88px;
+      text-align: right;
+      font-size: 15px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="page--elem" style="zoom:{{renderScale}}">
+  <div class="page page--elem">
+    <div class="page-inner">
+      <div class="card head-card">
+        <div class="header">
+          <div class="game-name">Together-Plugin · 抽卡</div>
+          <div class="title">{{title}}</div>
+          <div class="subtitle">更新于 {{updatedAt}}</div>
+        </div>
+      </div>
+
+      <div class="card body-card">
+        <div class="pink-total">
+          <span class="value">{{total}}</span>
+          <span class="unit">抽</span>
+        </div>
+        {{each rows row}}
+        <div class="pink-row">
+          <span class="label">{{row.label}}</span>
+          <span class="detail">{{row.detail}}</span>
+          <span class="pulls">{{row.pulls}} 抽</span>
+          <span class="note">{{row.note}}</span>
+        </div>
+        {{/each}}
+      </div>
+
+      <div class="page-tip">{{tip}}</div>
+
+      <div class="card foot-card">
+        <div class="copyright">Created By {{yunzaiName}} <span class="version">{{yunzaiVersion}}</span> &amp; Together-Plugin <span class="version">{{version}}</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

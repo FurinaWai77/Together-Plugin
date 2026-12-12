@@ -221,6 +221,17 @@ export const COMMANDS = [
     desc: "锄地技巧与冷知识合集的文档链接",
   },
   {
+    key: "gachaSwitch",
+    module: "gacha",
+    cmd: "#抽卡开关",
+    app: "admin",
+    who: "master",
+    out: "文本",
+    ready: true,
+    reg: /^#抽卡开关$/,
+    desc: "切换本群抽卡模块开关",
+  },
+  {
     key: "routeSwitch",
     module: "route",
     cmd: "#路线开关",
@@ -265,6 +276,40 @@ export const COMMANDS = [
     reg: /^#联机更新$/,
     desc: "更新本插件（转发给框架的 #更新Together-Plugin）",
   },
+  {
+    key: "gachaPink",
+    module: "gacha",
+    cmd: "#粉球 20 原石 15000 星辉 20",
+    app: "gacha",
+    who: "所有人",
+    out: "图",
+    ready: true,
+    /** 键值连写与空格两种写法都认；`#原石1..12` 让给 genshin 的月份查询（设计文档 §二） */
+    reg: /^#(?:粉球|原石|星辉|结晶)(?=$|\s|\d).*/,
+    desc: "记录粉球四项并出图，只改写到的字段",
+  },
+  {
+    key: "gachaPinkClear",
+    module: "gacha",
+    cmd: "#清空粉球 原石",
+    app: "gacha",
+    who: "所有人",
+    out: "图",
+    ready: true,
+    reg: /^#清空(?:粉球|原石|星辉|结晶).*/,
+    desc: "把点名的字段清零，其余不动",
+  },
+  {
+    key: "gachaPinkQuery",
+    module: "gacha",
+    cmd: "#我的粉球",
+    app: "gacha",
+    who: "所有人",
+    out: "文本",
+    ready: true,
+    reg: /^#我的粉球$/,
+    desc: "查看已记录的粉球四项与当前可抽",
+  },
 ]
 
 /** key → 正则，app 的 rule 只引用这里 */
@@ -274,9 +319,9 @@ export const REG = Object.fromEntries(COMMANDS.map(c => [c.key, c.reg]))
 export const READY_COMMANDS = COMMANDS.filter(c => c.ready)
 
 /** 各模块的固定键，state.json 与开关命令共用（顺序即开关命令回执里的列举顺序） */
-export const MODULES = ["coop", "route"]
+export const MODULES = ["coop", "route", "gacha"]
 
-export const MODULE_TITLES = { coop: "联机", route: "路线" }
+export const MODULE_TITLES = { coop: "联机", route: "路线", gacha: "抽卡" }
 
 /**
  * miao 资源根目录（绝对路径）
