@@ -12,6 +12,16 @@ check("卡面按星级降序：五星 → 四星 → 三星", () => {
   }
 })
 
+check("同星级内角色排在武器前（照原插件 orderBy type asc）", () => {
+  for (let i = 0; i < 20; i++) {
+    const { cards } = drawTen({ state: { pool: "角色", pity: 0, pity4: 0, c: 0, guaranteed: false }, entry: ENTRY, target: 0 })
+    for (let k = 1; k < cards.length; k++) {
+      if (cards[k].stars !== cards[k - 1].stars) continue
+      must(!(cards[k - 1].type === "weapon" && cards[k].type === "role"), `第 ${k} 张的角色应排在武器前`)
+    }
+  }
+})
+
 check("同星级内保持抽到的先后（稳定排序）", () => {
   /** 固定随机源：第一张给五星，其余按原顺序 */
   const seq = [0, 0, 0.99]

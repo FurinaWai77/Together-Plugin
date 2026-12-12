@@ -97,14 +97,21 @@ export async function probabilityCalc(ctx, e, msg) {
 /** 正在出图的十连（群 + 人）：重复请求静默结束（设计文档 §五.4） */
 const pendingTen = new Set()
 
-/** `#十连[角色|武器][1|2]` → 池别与第几个 UP（0 起） */
+/**
+ * 解析十连命令
+ *
+ * 照 genshin 插件：`武器` / `常驻` / `2` 可以出现在「十连」两侧任意位置，
+ * 关键词决定池别，数字决定第几个 UP（0 起；缺省第 2 个）。
+ */
 export function parseTen(msg) {
-  const text = String(msg ?? "").trim()
-  if (!/^#?十连(?:角色|武器)?[12]?$/.test(text)) return null
-  const pool = text.includes("武器") ? "武器" : "角色"
-  const order = /[12]$/.exec(text)?.[0]
+  const text = String(msg ?? "").trim().replace(/^#/, "")
+  if (!/^(?:角色|武器|池|常驻|[12])*十连(?:角色|武器|池|常驻|[12])*$/.test(text)) return null
+
+  const pool = text.includes("武器") ? "武器" : text.includes("常驻") ? "常驻" : "角色"
+  const order = /[12]/.exec(text)?.[0]
   /** 缺省抽第 2 个 UP（设计文档 §二） */
-  return { pool, target: order ? Number(order) - 1 : 1 }
+  const target = pool === "常驻" ? 0 : order ? Number(order) - 1 : 1
+  return { pool, target }
 }
 
 /**
@@ -128,8 +135,9 @@ export async function ten(ctx, e, msg) {
   if (pendingTen.has(key)) return true
   pendingTen.add(key)
   try {
-    const entry = await currentPool()
-    if (!entry) {
+    /** 常驻池不需要当期卡池数据（名单在本地） */
+    const entry = parsed.pool === "常驻" ? null : await currentPool()
+    if (parsed.pool !== "常驻" && !entry) {
       await ctx.reply("当前卡池数据没读到，十连先不开。")
       return true
     }
@@ -142,8 +150,8 @@ export async function ten(ctx, e, msg) {
       return true
     }
 
-    const list = parsed.pool === "角色" ? entry.char5 : entry.weapon5
-    const target = Math.min(Math.max(parsed.target, 0), Math.max(0, list.length - 1))
+    const list = parsed.pool === "武器" ? entry?.weapon5 ?? [] : entry?.char5 ?? []
+    const target = list.length ? Math.min(Math.max(parsed.target, 0), list.length - 1) : 0
     const { cards, next } = drawTen({ state: stateOf(user, parsed.pool), entry, target })
 
     /** 页头：群名片 + 距上次五星的抽数 + 池名 / 定轨命定（照原版） */
@@ -152,7 +160,13 @@ export async function ten(ctx, e, msg) {
       name: nickname,
       info: `累计「${next.pity}抽」`,
       isWeapon: parsed.pool === "武器",
-      poolName: parsed.pool === "角色" ? `角色池：${entry.char5[target] ?? entry.char5[0]}` : "",
+      /** 三种池别对应原插件的三种页头：角色池：X / 武器（定轨+命定）/ 常驻池 */
+      poolName:
+        parsed.pool === "常驻"
+          ? "常驻池"
+          : parsed.pool === "角色"
+            ? `角色池：${entry.char5[target] ?? entry.char5[0]}`
+            : "",
       bingWeapon: parsed.pool === "武器" ? entry.weapon5[target] ?? "" : "",
       lifeNum: next.fate ?? 0,
     }

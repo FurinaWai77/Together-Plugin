@@ -24,6 +24,7 @@ import {
   writeSim,
 } from "../modules/gacha/sim-store.js"
 import { parseTen } from "../modules/gacha/index.js"
+import { currentPool, STANDARD } from "../modules/gacha/pool.js"
 import { createChecker, must, same } from "./_helper.mjs"
 
 const { check, finish } = createChecker("模拟十连")
@@ -48,6 +49,12 @@ check("命令解析：缺省角色池第 2 个 UP", () => {
   same(parseTen("#十连"), { pool: "角色", target: 1 })
   same(parseTen("十连"), { pool: "角色", target: 1 })
   same(parseTen("十连武器1"), { pool: "武器", target: 0 })
+  /** 武器 / 常驻 可以在「十连」两侧任意位置（照 genshin 插件） */
+  same(parseTen("#武器十连"), { pool: "武器", target: 1 })
+  same(parseTen("#武器池十连"), { pool: "武器", target: 1 })
+  same(parseTen("#十连武器2"), { pool: "武器", target: 1 })
+  same(parseTen("#常驻十连"), { pool: "常驻", target: 0 })
+  same(parseTen("#十连常驻"), { pool: "常驻", target: 0 })
   same(parseTen("#十连角色1"), { pool: "角色", target: 0 })
   same(parseTen("#十连角色2"), { pool: "角色", target: 1 })
   same(parseTen("#十连武器2"), { pool: "武器", target: 1 })
@@ -95,6 +102,51 @@ check("概览：五星计数与名字", () => {
   ])
   must(summary.five === 2 && summary.four === 1, "计数不对")
   same(summary.fiveNames, ["瓦雷莎", "琴"])
+})
+
+check("常驻池：五星 50/50 角色/武器，无 UP、无明光、无定轨", () => {
+  /**
+   * 常驻池用「垫到 90 抽」保证第一抽出五星，避免依赖随机序列前几位；
+   * 抽取阶段共 18 次随机（1 次五星判定 + 8×2 + 1 次短路的四星判定），之后才轮到五星的「光效 / 角色还是武器 / 名字」。
+   */
+  const drawWithSide = side => {
+    let n = 0
+    return () => {
+      n += 1
+      if (n === 20) return side
+      return 0.99
+    }
+  }
+
+  const role = drawTen({ state: { pool: "常驻", pity: 89, pity4: 0 }, target: 0, random: drawWithSide(0.1) })
+  const roleFive = role.cards.find(card => card.stars === 5)
+  must(roleFive, "垫满应出五星")
+  must(roleFive.type === "role", `角色侧应出角色，实际 ${roleFive.type}`)
+  must(!("c" in role.next) && !("fate" in role.next), "常驻不该有明光/命定状态")
+  must(role.next.pool === "常驻", "状态池别应记成常驻")
+
+  const weapon = drawTen({ state: { pool: "常驻", pity: 89, pity4: 0 }, target: 0, random: drawWithSide(0.9) })
+  must(weapon.cards.find(card => card.stars === 5).type === "weapon", "武器侧应出武器")
+})
+
+check("常驻名单齐全，四星从常驻池抽", () => {
+  must(STANDARD.role5.length >= 7, "常驻五星角色名单偏少")
+  must(STANDARD.weapon5.length >= 8, "常驻五星武器名单偏少")
+  must(STANDARD.role4.length >= 30, "常驻四星角色名单偏少")
+  must(STANDARD.weapon4.length >= 15, "常驻四星武器名单偏少")
+  must(STANDARD.weapon3.length >= 10, "三星武器名单偏少")
+
+  /** 常驻十连的每个名字都应来自常驻名单 */
+  const all = new Set([...STANDARD.role5, ...STANDARD.weapon5, ...STANDARD.role4, ...STANDARD.weapon4, ...STANDARD.weapon3])
+  const { cards } = drawTen({ state: { pool: "常驻", pity: 0, pity4: 0 }, target: 0 })
+  for (const card of cards) must(all.has(card.name), `「${card.name}」不在常驻名单里`)
+})
+
+check("卡池数据缺失时回落到最近一期（照原插件）", async () => {
+  const old = [{ version: "9.9", half: "上半", from: "2020-01-01 00:00:00", to: "2020-01-20 00:00:00", char5: ["旧角色"], char4: [], weapon5: ["旧武器", "旧武器2"], weapon4: [] }]
+  const pool = await currentPool({ loader: async () => old, now: Date.parse("2026-12-13T00:00:00+08:00") })
+  must(pool, "无当期时应回落到最近一期")
+  must(pool.period.includes("9.9"), `应回落到 9.9，实际 ${pool.period}`)
 })
 
 check("次数：按群、按天，0 = 不限，主人豁免", () => {

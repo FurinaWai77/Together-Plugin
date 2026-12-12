@@ -25,9 +25,27 @@ export const poolFile = () => path.join(metaDir(), "info", "pool.js")
  * 版本更新时改这里（设计文档 §五.2）。
  */
 export const STANDARD = {
-  char5: ["迪卢克", "琴", "莫娜", "七七", "刻晴", "提纳里", "迪希雅"],
-  weapon5: ["天空之刃", "天空之傲", "天空之卷", "天空之翼", "天空之脊", "阿莫斯之弓", "四风原典", "狼的末路"],
-  weapon3: ["冷刃", "黎明神剑", "旅行剑", "暗铁剑", "飞天御剑", "沐浴龙血的剑", "以理服人", "铁影阔剑", "白铁大剑", "鸦羽弓", "神射手之誓", "弹弓", "信使", "魔导绪论", "讨龙英杰谭", "翡玉法球", "甲级宝珏", "黑缨枪", "白缨枪", "钟剑"],
+  /** 常驻五星角色 */
+  role5: ["刻晴", "莫娜", "七七", "迪卢克", "琴", "提纳里", "迪希雅", "梦见月瑞希"],
+  /** 常驻五星武器 */
+  weapon5: ["阿莫斯之弓", "天空之翼", "天空之卷", "天空之脊", "天空之傲", "天空之刃", "四风原典", "和璞鸢", "狼的末路", "风鹰剑"],
+  /** 常驻四星角色 */
+  role4: [
+    "香菱", "辛焱", "迪奥娜", "班尼特", "凝光", "北斗", "行秋", "重云", "雷泽", "诺艾尔",
+    "砂糖", "菲谢尔", "芭芭拉", "罗莎莉亚", "烟绯", "早柚", "托马", "九条裟罗", "五郎", "云堇",
+    "鹿野院平藏", "柯莱", "多莉", "坎蒂丝", "莱依拉", "珐露珊", "瑶瑶", "米卡", "卡维", "绮良良",
+    "琳妮特", "菲米尼", "夏洛蒂", "夏沃蕾", "嘉明", "赛索斯", "卡齐娜", "欧洛伦", "蓝砚", "伊安珊",
+  ],
+  /** 常驻四星武器 */
+  weapon4: [
+    "弓藏", "祭礼弓", "绝弦", "西风猎弓", "昭心", "祭礼残章", "流浪乐章", "西风秘典", "西风长枪", "匣里灭辰",
+    "雨裁", "祭礼大剑", "钟剑", "西风大剑", "匣里龙吟", "祭礼剑", "笛剑", "西风剑",
+  ],
+  /** 三星武器 */
+  weapon3: [
+    "弹弓", "神射手之誓", "鸦羽弓", "翡玉法球", "讨龙英杰谭", "魔导绪论", "黑缨枪", "以理服人",
+    "沐浴龙血的剑", "铁影阔剑", "飞天御剑", "黎明神剑", "冷刃",
+  ],
 }
 
 /** 卡面目录（角色 / 武器各一套） */
@@ -70,12 +88,17 @@ export async function currentPool(opts = {}) {
     const list = await loader()
     if (!Array.isArray(list) || !list.length) return null
     const now = opts.now ?? Date.now()
-    const entry =
-      list.find(item => {
-        const from = parsePoolTime(item?.from)
-        const to = parsePoolTime(item?.to)
-        return Number.isFinite(from) && Number.isFinite(to) && now >= from && now <= to
-      }) ?? null
+    const normalized = list
+      .map(item => ({ item, from: parsePoolTime(item?.from), to: parsePoolTime(item?.to) }))
+      .filter(row => Number.isFinite(row.from) && Number.isFinite(row.to))
+
+    /**
+     * 原插件没有当期池时会回落到最后一期（`poolArr.find(...) || poolArr.pop()`），
+     * 这里照做：先找覆盖当前时间的，找不到就用最近结束的一期。
+     */
+    const covered = normalized.find(row => now >= row.from && now <= row.to)
+    const fallback = [...normalized].sort((a, b) => a.to - b.to).at(-1)
+    const entry = covered?.item ?? fallback?.item ?? null
     if (!entry) return null
 
     const char5 = Array.isArray(entry.char5) ? entry.char5.filter(Boolean) : []
