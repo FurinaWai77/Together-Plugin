@@ -46,6 +46,8 @@ const clean = () => fs.rmSync(simFile(GID), { force: true })
 
 check("命令解析：缺省角色池第 2 个 UP", () => {
   same(parseTen("#十连"), { pool: "角色", target: 1 })
+  same(parseTen("十连"), { pool: "角色", target: 1 })
+  same(parseTen("十连武器1"), { pool: "武器", target: 0 })
   same(parseTen("#十连角色1"), { pool: "角色", target: 0 })
   same(parseTen("#十连角色2"), { pool: "角色", target: 1 })
   same(parseTen("#十连武器2"), { pool: "武器", target: 1 })

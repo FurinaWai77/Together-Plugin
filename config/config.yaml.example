@@ -33,5 +33,5 @@ route:
 gacha:
   # 抽卡与攒抽总开关
   enabled: true
-  # 每人每天十连次数，0 = 不限（0–20）
-  simDaily: 5
+  # 每人每天十连次数，0 = 不限（0–20），默认每天一次
+  simDaily: 1

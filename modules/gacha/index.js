@@ -100,7 +100,7 @@ const pendingTen = new Set()
 /** `#十连[角色|武器][1|2]` → 池别与第几个 UP（0 起） */
 export function parseTen(msg) {
   const text = String(msg ?? "").trim()
-  if (!/^#十连(?:角色|武器)?[12]?$/.test(text)) return null
+  if (!/^#?十连(?:角色|武器)?[12]?$/.test(text)) return null
   const pool = text.includes("武器") ? "武器" : "角色"
   const order = /[12]$/.exec(text)?.[0]
   /** 缺省抽第 2 个 UP（设计文档 §二） */

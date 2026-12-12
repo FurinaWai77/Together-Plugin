@@ -58,7 +58,7 @@ export const DEFAULTS = {
   },
   gacha: {
     enabled: true,
-    simDaily: 5,
+    simDaily: 1,
   },
 
 }

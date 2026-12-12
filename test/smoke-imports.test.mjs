@@ -189,18 +189,30 @@ check("每条命令都写了 module，且是 MODULES 或 meta 之一", () => {
   must(bad.length === 0, `这些命令的 module 字段不对：${bad.join("、")}`)
 })
 
-check("所有命令正则都以 `^#` 开头，且没有 `^#?` 可选写法（2026-12-06 用户定）", () => {
-  /** 框架不会替我们补 `#`（只有 `/→#`、`＃`/`井` 两种改写），裸词必须不认领 */
+check("命令正则默认以 `^#` 开头；只有 #十连 例外认裸词（2026-12-13 用户定）", () => {
+  /**
+   * 框架不会替我们补 `#`（只有 `/→#`、`＃`/`井` 两种改写），所以默认必须写 `^#`。
+   * 例外只有一条：`十连` 不带 # 也要能触发（用户 2026-12-13 明确要求），
+   * 这条规则的裸词范围极窄（整串只有「十连/角色/武器/1/2」），不会误吃闲聊。
+   */
+  const BARE_OK = new Set(["gachaTen"])
   for (const c of COMMANDS) {
     const src = String(c.reg)
+    if (BARE_OK.has(c.key)) {
+      must(src.startsWith("/^#?"), `${c.key} 应允许可选 #：${src}`)
+      continue
+    }
     must(src.startsWith("/^#"), `${c.key} 的正则没有以 ^# 开头：${src}`)
     must(!src.startsWith("/^#?"), `${c.key} 的正则写成了可选 #：${src}`)
   }
-  /** 反面：去掉 `#` 之后一个都不该命中 */
+  /** 反面：除了白名单，去掉 `#` 之后一个都不该命中 */
   for (const c of COMMANDS) {
+    if (BARE_OK.has(c.key)) continue
     const bare = c.cmd.replace(/^#/, "").split(/\s+/)[0]
     must(!c.reg.test(bare), `${c.key} 的正则不该匹配裸词「${bare}」`)
   }
+  /** 白名单那条确实认裸词 */
+  must(REG.gachaTen.test("十连"), "#十连 的规则应认裸词「十连」")
 })
 
 check("更新别名只认整串 #联机更新，旧名不复活", () => {

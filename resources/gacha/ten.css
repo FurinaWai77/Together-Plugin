@@ -24,10 +24,9 @@
   box-sizing: border-box;
   user-select: none;
 }
+/* 用 zoom 而不是 transform：transform 不改布局高度，整页截图会在下方留一条白边 */
 body {
-  transform: scale(0.8);
-  transform-origin: 0 0;
-  position: absolute;
+  zoom: 0.8;
 }
 .container {
   width: 1286px;
