@@ -65,10 +65,9 @@ export async function mutateSim(gid, task, now = Date.now()) {
 /**
  * 某人今天还能抽几次
  *
- * `daily = 0` 表示不限；主人豁免（`isMaster`）。
+ * `daily = 0` 表示不限；**没有主人豁免** —— 三种池共用同一个计数（用户 2026-12-13 定）。
  */
-export function remainingOf(user, daily, isMaster) {
-  if (isMaster) return Infinity
+export function remainingOf(user, daily) {
   const limit = Math.max(0, Number(daily) || 0)
   if (limit === 0) return Infinity
   return Math.max(0, limit - (Number(user?.count) || 0))

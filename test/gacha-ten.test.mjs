@@ -46,12 +46,12 @@ const ENTRY = {
 const clean = () => fs.rmSync(simFile(GID), { force: true })
 
 check("命令解析：缺省角色池第 2 个 UP", () => {
-  same(parseTen("#十连"), { pool: "角色", target: 1 })
-  same(parseTen("十连"), { pool: "角色", target: 1 })
+  same(parseTen("#十连"), { pool: "角色", target: 0 })
+  same(parseTen("十连"), { pool: "角色", target: 0 })
   same(parseTen("十连武器1"), { pool: "武器", target: 0 })
   /** 武器 / 常驻 可以在「十连」两侧任意位置（照 genshin 插件） */
-  same(parseTen("#武器十连"), { pool: "武器", target: 1 })
-  same(parseTen("#武器池十连"), { pool: "武器", target: 1 })
+  same(parseTen("#武器十连"), { pool: "武器", target: 0 })
+  same(parseTen("#武器池十连"), { pool: "武器", target: 0 })
   same(parseTen("#十连武器2"), { pool: "武器", target: 1 })
   same(parseTen("#常驻十连"), { pool: "常驻", target: 0 })
   same(parseTen("#十连常驻"), { pool: "常驻", target: 0 })
@@ -149,11 +149,12 @@ check("卡池数据缺失时回落到最近一期（照原插件）", async () =
   must(pool.period.includes("9.9"), `应回落到 9.9，实际 ${pool.period}`)
 })
 
-check("次数：按群、按天，0 = 不限，主人豁免", () => {
-  must(remainingOf({ count: 2 }, 5, false) === 3, "5 次用掉 2 次应剩 3")
-  must(remainingOf({ count: 9 }, 5, false) === 0, "超用不应变负")
-  must(remainingOf({ count: 3 }, 0, false) === Infinity, "0 表示不限")
-  must(remainingOf({ count: 3 }, 1, true) === Infinity, "主人豁免")
+check("次数：按群、按天，0 = 不限，无主人豁免", () => {
+  must(remainingOf({ count: 0 }, 1) === 1, "每天 1 次，未用应剩 1")
+  must(remainingOf({ count: 1 }, 1) === 0, "用完应为 0")
+  must(remainingOf({ count: 2 }, 5) === 3, "5 次用掉 2 次应剩 3")
+  must(remainingOf({ count: 9 }, 5) === 0, "超用不应变负")
+  must(remainingOf({ count: 3 }, 0) === Infinity, "0 表示不限")
 })
 
 check("换日：04:00 之后才清零，保底状态保留", () => {

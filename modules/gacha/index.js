@@ -101,7 +101,7 @@ const pendingTen = new Set()
  * 解析十连命令
  *
  * 照 genshin 插件：`武器` / `常驻` / `2` 可以出现在「十连」两侧任意位置，
- * 关键词决定池别，数字决定第几个 UP（0 起；缺省第 2 个）。
+ * 关键词决定池别，数字决定第几个 UP（0 起；**缺省第 1 个**，写 `2` 才抽第二个）。
  */
 export function parseTen(msg) {
   const text = String(msg ?? "").trim().replace(/^#/, "")
@@ -109,8 +109,8 @@ export function parseTen(msg) {
 
   const pool = text.includes("武器") ? "武器" : text.includes("常驻") ? "常驻" : "角色"
   const order = /[12]/.exec(text)?.[0]
-  /** 缺省抽第 2 个 UP（设计文档 §二） */
-  const target = pool === "常驻" ? 0 : order ? Number(order) - 1 : 1
+  /** 缺省抽第 1 个 UP（用户 2026-12-13 定；写 2 才抽第二个） */
+  const target = pool === "常驻" ? 0 : order ? Number(order) - 1 : 0
   return { pool, target }
 }
 
@@ -144,7 +144,8 @@ export async function ten(ctx, e, msg) {
 
     const sim = readSim(gid)
     const user = sim.users[qq] ?? {}
-    const remaining = remainingOf(user, config?.gacha?.simDaily, Boolean(e?.isMaster))
+    /** 三种池共用一个计数，主人也不豁免 */
+    const remaining = remainingOf(user, config?.gacha?.simDaily)
     if (remaining <= 0) {
       await ctx.reply("今天的十连次数用完了。")
       return true

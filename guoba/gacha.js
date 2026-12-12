@@ -15,7 +15,7 @@ export function getSchema() {
     {
       field: "gacha.simDaily",
       label: "每人每天十连次数",
-      bottomHelpMessage: "填 0 表示不限；主人不受限制",
+      bottomHelpMessage: "三种池共用这个次数；填 0 表示不限",
       component: "InputNumber",
       componentProps: { ...range("gacha.simDaily"), placeholder: "1" },
     },

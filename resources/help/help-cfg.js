@@ -65,7 +65,7 @@ const HELP_DESC = {
   gachaSave: "各版本能攒多少抽：四档对照",
   gachaSaveSettings: "查看或修改攒抽设置",
   gachaProbability: "按抽数与保底算目标概率",
-  gachaTen: "模拟十连：角色池 / 武器池 / 常驻池",
+  gachaTen: "模拟十连：角色池 / 武器池 / 常驻池，缺省第 1 个 UP",
   gachaPink: "记录粉球四项，按当前数量出图",
   gachaPinkClear: "清空点名的字段，其余保留",
   gachaPinkQuery: "查看已记录的粉球四项与当前可抽",
