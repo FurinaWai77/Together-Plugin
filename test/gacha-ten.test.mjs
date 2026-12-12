@@ -1,27 +1,27 @@
 /**
  * 模拟十连：抽卡、群级次数与状态推进
  *
- * 只测纯函数与本地存储，不起框架、不发消息。
+ * 只测纯函数与状态存储（Redis 优先，Redis 不在场时回落文件），不起框架、不发消息。
  * 抓的是设计文档 §五 里最容易做错的几条：
- *   - 缺省角色池第 2 个 UP，`#十连角色1` / `#十连武器2` 按序号选
+ *   - 缺省角色池第 1 个 UP，写 `2` 才抽第二个
  *   - 状态按池隔离：角色共享明光与大小保底，武器单独定轨
  *   - 换期 / 换目标时命定归零（由模型 `selectBanner` 保证，这里只验状态落盘）
- *   - 次数按群、按天，04:00 换日；0 = 不限，主人豁免
+ *   - 次数按群、按天，04:00 换日；0 = 不限，没有主人豁免；key 为 `Yz:Together:gacha:<gid>:<qq>`
  *   - 出图失败不扣次（由 `index.js` 保证，套件只钉存储语义）
  */
 import "./env.mjs"
 import fs from "node:fs"
 import { drawTen, summarize } from "../modules/gacha/ten.js"
 import {
-  SIM_SCHEMA,
+  SIM_TTL_SECONDS,
   dayKey,
-  emptySim,
-  mutateSim,
-  readSim,
+  mutateTenState,
+  readTenState,
   remainingOf,
   simFile,
   stateOf,
-  writeSim,
+  tenKey,
+  writeTenState,
 } from "../modules/gacha/sim-store.js"
 import { parseTen } from "../modules/gacha/index.js"
 import { currentPool, STANDARD } from "../modules/gacha/pool.js"
@@ -30,6 +30,7 @@ import { createChecker, must, same } from "./_helper.mjs"
 const { check, finish } = createChecker("模拟十连")
 
 const GID = "200000021"
+const QQ = "10000021"
 /** 固定随机源：给够用，之后一律 0.99（不出五星） */
 const seeded = values => {
   const pool = [...values]
@@ -169,43 +170,72 @@ check("换日：04:00 之后才清零，保底状态保留", () => {
   must(dayKey(after) === "2026-12-13", `4 点后应算新一天，实际 ${dayKey(after)}`)
 })
 
-await check("存储：写读、跨日清次数、按池隔离", async () => {
+await check("存储：Redis 优先，key 带群与人是 14 天 TTL", async () => {
   clean()
-  must(readSim(GID).schema === SIM_SCHEMA, "schema")
+  const calls = []
+  const store = new Map()
+  globalThis.redis = {
+    get: async key => store.get(key) ?? null,
+    setEx: async (key, ttl, value) => {
+      calls.push({ key, ttl })
+      store.set(key, value)
+    },
+  }
+  try {
+    const before = await readTenState(GID, QQ)
+    must(before.count === 0, "新用户次数应为 0")
+
+    await mutateTenState(GID, QQ, saved => {
+      saved.count = 1
+      saved.state.角色 = { pool: "角色", pity: 20, pity4: 2, c: 1, guaranteed: false }
+      return saved
+    })
+
+    must(calls.length === 1, `应写一次 Redis，实际 ${calls.length}`)
+    must(calls[0].key === tenKey(GID, QQ), `key 不对：${calls[0].key}`)
+    must(calls[0].ttl === SIM_TTL_SECONDS, `TTL 应为 ${SIM_TTL_SECONDS}，实际 ${calls[0].ttl}`)
+    must(tenKey("1", "2") === "Yz:Together:gacha:1:2", "key 形态不对")
+
+    const saved = await readTenState(GID, QQ)
+    must(saved.count === 1, "次数应写入")
+    must(saved.state.角色.pity === 20, "角色保底应写入")
+    must(!fs.existsSync(simFile(GID)), "Redis 在场时不该落文件")
+  } finally {
+    delete globalThis.redis
+  }
+})
+
+await check("存储回落：没有 Redis 时写文件，跨日只清次数", async () => {
+  clean()
+  const before = await readTenState(GID, QQ)
+  must(before.count === 0 && Object.keys(before.state).length === 0, "空状态")
   must(!fs.existsSync(simFile(GID)), "只读不该落盘")
 
-  await mutateSim(GID, async data => {
-    data.users["10000021"] = {
-      count: 3,
-      state: {
-        角色: { pool: "角色", pity: 20, pity4: 2, c: 1, guaranteed: false },
-        武器: { pool: "武器", pity: 10, pity4: 0, fate: 1, guaranteed: true },
-      },
-    }
-    return true
+  await mutateTenState(GID, QQ, saved => {
+    saved.count = 3
+    saved.state.角色 = { pool: "角色", pity: 20, pity4: 2, c: 1, guaranteed: false }
+    return saved
   })
+  must(fs.existsSync(simFile(GID)), "没有 Redis 时应写文件")
 
-  const saved = readSim(GID)
-  must(saved.users["10000021"].count === 3, "次数应写入")
-  must(saved.users["10000021"].state.角色.pity === 20, "角色保底应写入")
+  const saved = await readTenState(GID, QQ)
+  must(saved.count === 3, "次数应写入")
+  must(saved.state.角色.pity === 20, "角色保底应写入")
 
-  /** 造一个「昨天」的文件，读的时候次数应清零、状态保留 */
-  const old = readSim(GID)
-  old.day = "2026-12-01"
-  old.users["10000021"].count = 4
-  writeSim(GID, old)
-  const refreshed = readSim(GID)
-  must(refreshed.users["10000021"].count === 0, "跨日次数应清零")
-  must(refreshed.users["10000021"].state.角色.pity === 20, "跨日不该清保底")
+  /** 造一个「昨天」的状态，读的时候次数清零、保底保留 */
+  await writeTenState(GID, QQ, { ...saved, day: "2026-12-01", count: 4 })
+  const refreshed = await readTenState(GID, QQ)
+  must(refreshed.count === 0, "跨日次数应清零")
+  must(refreshed.state.角色.pity === 20, "跨日不该清保底")
 
   /** 状态按池隔离：某池没存过时给该池的初始状态 */
-  const fresh = stateOf({}, "武器")
-  must(fresh.pool === "武器" && fresh.fate === 0 && fresh.c === undefined, "武器初始状态不对")
-  const role = stateOf({}, "角色")
-  must(role.c === 0, "角色初始明光应为 0")
+  const weapon = stateOf(refreshed.state, "武器")
+  must(weapon.pool === "武器" && weapon.fate === 0 && weapon.c === undefined, "武器初始状态不对")
+  const role = stateOf(refreshed.state, "角色")
+  must(role.c === 1, "已存过的角色状态应原样返回")
+  const permanent = stateOf({}, "常驻")
+  must(permanent.pool === "常驻" && !("c" in permanent) && !("fate" in permanent), "常驻初始状态不对")
 
-  /** 空结构可复用 */
-  same(emptySim("1").users, {})
   clean()
 })
 

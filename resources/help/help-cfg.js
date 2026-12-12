@@ -42,7 +42,7 @@ const GROUPS = [
 const HELP_ORDER = {
   coop: ["coopBoard", "coopJoin", "coopLeave", "coopFinish", "coopDissolve", "coopSwitch"],
   route: ["routeMenu", "routeSwitch"],
-  gacha: ["gachaTen", "gachaSave", "gachaSaveSettings", "gachaProbability", "gachaPink", "gachaPinkClear", "gachaPinkQuery", "gachaSwitch"],
+  gacha: ["gachaPink", "gachaPinkQuery", "gachaPinkClear", "gachaSave", "gachaSaveSettings", "gachaProbability", "gachaTen", "gachaSwitch"],
   meta: ["helpSelf", "updateSelf"],
 }
 
@@ -62,13 +62,13 @@ const HELP_DESC = {
   coopSwitch: "切换本群联机模块开关",
   routeMenu: "路线查询的总菜单",
   routeSwitch: "切换本群路线查询开关",
-  gachaSave: "各版本能攒多少抽：四档对照",
+  gachaSave: "各版本能攒多少抽",
   gachaSaveSettings: "查看或修改攒抽设置",
   gachaProbability: "按抽数与保底算目标概率",
-  gachaTen: "模拟十连：角色池 / 武器池 / 常驻池，缺省第 1 个 UP",
-  gachaPink: "记录粉球四项，按当前数量出图",
-  gachaPinkClear: "清空点名的字段，其余保留",
-  gachaPinkQuery: "查看已记录的粉球四项与当前可抽",
+  gachaTen: "模拟十连，可选武器或常驻",
+  gachaPink: "记录粉球四项并出图",
+  gachaPinkClear: "清空点名的字段",
+  gachaPinkQuery: "查看已记录的数量",
   gachaSwitch: "切换本群抽卡开关",
   helpSelf: "查看本页帮助",
   updateSelf: "更新本插件（仅主人）",

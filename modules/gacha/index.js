@@ -16,7 +16,7 @@ import { currentPool } from "./pool.js"
 import { PROB_KIND, parseProbabilityMessage, probabilityBoard } from "./probability.js"
 import { DATA_VERSION, VERSIONS } from "./rules.js"
 import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
-import { mutateSim, readSim, remainingOf, stateOf } from "./sim-store.js"
+import { mutateTenState, readTenState, remainingOf, stateOf } from "./sim-store.js"
 import { defaultGacha, mutateUser, readUser } from "./store.js"
 import { drawTen } from "./ten.js"
 import { pinkQueryText } from "./text.js"
@@ -142,8 +142,8 @@ export async function ten(ctx, e, msg) {
       return true
     }
 
-    const sim = readSim(gid)
-    const user = sim.users[qq] ?? {}
+    /** 状态在 Redis（key `Yz:Together:gacha:<gid>:<qq>`，14 天过期），Redis 不在场时回落文件 */
+    const user = await readTenState(gid, qq)
     /** 三种池共用一个计数，主人也不豁免 */
     const remaining = remainingOf(user, config?.gacha?.simDaily)
     if (remaining <= 0) {
@@ -153,7 +153,7 @@ export async function ten(ctx, e, msg) {
 
     const list = parsed.pool === "武器" ? entry?.weapon5 ?? [] : entry?.char5 ?? []
     const target = list.length ? Math.min(Math.max(parsed.target, 0), list.length - 1) : 0
-    const { cards, next } = drawTen({ state: stateOf(user, parsed.pool), entry, target })
+    const { cards, next } = drawTen({ state: stateOf(user.state, parsed.pool), entry, target })
 
     /** 页头：群名片 + 距上次五星的抽数 + 池名 / 定轨命定（照原版） */
     const nickname = String(e?.sender?.card || e?.sender?.nickname || e?.nickname || `QQ ${qq.slice(-4)}`)
@@ -176,11 +176,10 @@ export async function ten(ctx, e, msg) {
     /** 图没发出去：不扣次、不推进 */
     if (!sent) return true
 
-    await mutateSim(gid, async data => {
-      const saved = (data.users[qq] ??= { count: 0, state: {} })
+    await mutateTenState(gid, qq, saved => {
       saved.count = (Number(saved.count) || 0) + 1
       saved.state = { ...(saved.state ?? {}), [parsed.pool]: next }
-      return true
+      return saved
     })
     return true
   } finally {

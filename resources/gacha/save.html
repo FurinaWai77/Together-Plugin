@@ -19,6 +19,7 @@
     .save-table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
       font-variant-numeric: tabular-nums;
     }
     .save-table th,
@@ -26,11 +27,16 @@
       padding: 9px 10px;
       border-bottom: 1px solid var(--line-soft);
     }
+    /* 表头与数值列同向右对齐，别一个居中一个靠右，否则列看起来是歪的 */
     .save-table th {
       color: var(--gold);
       font-weight: 400;
-      text-align: center;
+      text-align: right;
       white-space: nowrap;
+    }
+    .save-table th:first-child {
+      text-align: left;
+      width: 38%;
     }
     .save-table th:first-child,
     .save-table td:first-child {

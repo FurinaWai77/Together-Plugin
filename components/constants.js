@@ -279,7 +279,7 @@ export const COMMANDS = [
   {
     key: "gachaPink",
     module: "gacha",
-    cmd: "#粉球 20 原石 15000 星辉 20",
+    cmd: "#粉球 20 原石 15000",
     app: "gacha",
     who: "所有人",
     out: "图",
@@ -313,7 +313,7 @@ export const COMMANDS = [
   {
     key: "gachaProbability",
     module: "gacha",
-    cmd: "#抽卡概率 180 2命",
+    cmd: "#抽卡概率 180",
     app: "gacha",
     who: "所有人",
     out: "图",
@@ -324,7 +324,7 @@ export const COMMANDS = [
   {
     key: "gachaTen",
     module: "gacha",
-    cmd: "#十连 [角色|武器] [1|2]",
+    cmd: "#十连 [武器|常驻]",
     app: "gacha",
     who: "所有人",
     out: "图",
@@ -336,7 +336,7 @@ export const COMMANDS = [
   {
     key: "gachaPinkClear",
     module: "gacha",
-    cmd: "#清空粉球 原石",
+    cmd: "#清空粉球",
     app: "gacha",
     who: "所有人",
     out: "图",
