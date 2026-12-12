@@ -110,26 +110,32 @@ export function settingsData(save, current) {
 }
 
 /**
- * 十连结果：两行五列卡面
+ * 十连结果：照原版版式（单行十张竖向卡面）
  *
- * @param {{stars:number, name:string}[]} draws
- * @param {{five:number, four:number, fiveNames:string[]}} summary
- * @param {{remaining:number, pool:string}} meta
+ * @param {object[]} cards `ten.drawTen()` 给出的卡面
+ * @param {{name:string, info:string, isWeapon:boolean, poolName?:string,
+ *   bingWeapon?:string, lifeNum?:number}} header 页头三段
  */
-export function tenData(draws, summary, meta) {
-  const cards = draws.map(draw => ({
-    stars: draw.stars,
-    name: draw.name,
-    /** 五星/四星标一下星级颜色，模板按 stars 上色 */
-    art: "",
-  }))
+export function tenData(cards, header) {
   return {
     title: "模拟十连",
-    subtitle: `${meta.pool}池 · 今日剩余 ${Number.isFinite(meta.remaining) ? meta.remaining : "不限"} 次`,
-    summary: summary.five
-      ? `五星 ${summary.five} 个：${summary.fiveNames.join("、")}`
-      : `四星 ${summary.four} 个 · 未出五星`,
-    rows: [cards.slice(0, 5), cards.slice(5)],
-    tip: "模拟结果，不代表游戏内真实事件；不消耗任何资源",
+    name: header.name,
+    info: header.info,
+    isWeapon: Boolean(header.isWeapon),
+    poolName: header.poolName ?? "",
+    bingWeapon: header.bingWeapon ?? "",
+    lifeNum: header.lifeNum ?? 0,
+    nowFive: cards.filter(card => card.stars === 5).length,
+    nowFour: cards.filter(card => card.stars === 4).length,
+    /** 模板按原版字段名取（stars → star）；rand 只对五星有值 */
+    cards: cards.map(card => ({
+      star: card.stars,
+      type: card.type,
+      name: card.name,
+      art: card.art,
+      elementIcon: card.elementIcon,
+      num: card.num,
+      rand: card.rand,
+    })),
   }
 }

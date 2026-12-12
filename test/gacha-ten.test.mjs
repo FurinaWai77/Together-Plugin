@@ -61,7 +61,7 @@ check("出五星：命中目标时给目标名，未命中给常驻", () => {
     target: 0,
     random: seeded([0, 0, 0, 0, 0, 0]),
   })
-  must(first.draws[0].stars === 5 && first.draws[0].name === "瓦雷莎", `首个应为瓦雷莎，实际 ${JSON.stringify(first.draws[0])}`)
+  must(first.cards[0].stars === 5 && first.cards[0].name === "瓦雷莎", `首个应为瓦雷莎，实际 ${JSON.stringify(first.cards[0])}`)
 
   /** 小保底歪了：`random` 落到第三档，给常驻角色 */
   const miss = drawTen({
@@ -70,8 +70,8 @@ check("出五星：命中目标时给目标名，未命中给常驻", () => {
     target: 0,
     random: seeded([0, 0.9]),
   })
-  must(miss.draws[0].stars === 5, "应出一张五星")
-  must(!ENTRY.char5.includes(miss.draws[0].name), `未命中时应给常驻角色，实际 ${miss.draws[0].name}`)
+  must(miss.cards[0].stars === 5, "应出一张五星")
+  must(!ENTRY.char5.includes(miss.cards[0].name), `未命中时应给常驻角色，实际 ${miss.cards[0].name}`)
 })
 
 check("武器池：命中定轨、另一把 UP、常驻三种", () => {
@@ -81,7 +81,7 @@ check("武器池：命中定轨、另一把 UP、常驻三种", () => {
     target: 1,
     random: seeded([0, 0, 0, 0, 0, 0]),
   })
-  must(target.draws[0].name === "星鹫赤羽", `应命中第 2 把，实际 ${target.draws[0].name}`)
+  must(target.cards[0].name === "星鹫赤羽", `应命中第 2 把，实际 ${target.cards[0].name}`)
   must(target.next.fate === 0, "命中定轨应清空命定")
 })
 

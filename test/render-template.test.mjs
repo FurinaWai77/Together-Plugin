@@ -95,6 +95,9 @@ const DATA = {
 const unescapeHtml = html =>
   String(html).replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
 
+/** 十连页照搬原版 1286×670 画布，不套主题版式（设计文档 §五） */
+const NO_THEME = new Set(["gacha/ten"])
+
 /** 渲染一个模板并还原实体（断言正文内容时用） */
 const renderText = tpl => unescapeHtml(template.render(fs.readFileSync(tplFile(tpl), "utf8"), templateData(tpl, DATA[tpl]())))
 
@@ -119,6 +122,7 @@ check("模板都走主题版式（.page.page--elem > .page-inner > .card，缩�
    * 不再有 miao 的 `.container.elem-bg` + `{{sys.scale}}` 那条老路。
    */
   for (const tpl of Object.values(TPL)) {
+    if (NO_THEME.has(tpl)) continue
     const html = readText(`resources/${tpl}.html`)
     must(/<body class="page--elem" style="zoom:\{\{renderScale\}\}">/.test(html), `${tpl} 的 body 应为 <body class="page--elem" style="zoom:{{renderScale}}">`)
     must(html.includes('class="page page--elem"'), `${tpl} 缺少主题的 .page.page--elem`)
@@ -138,6 +142,7 @@ check("模板 link 的是 theme/ 下的两份主题样式表", () => {
   must(common.themeBaseCss.endsWith("/common/theme/base.css"), `themeBaseCss 应指向 theme/base.css，实际 ${common.themeBaseCss}`)
   must(common.themeComponentsCss.endsWith("/common/theme/components.css"), `themeComponentsCss 应指向 theme/components.css，实际 ${common.themeComponentsCss}`)
   for (const tpl of Object.values(TPL)) {
+    if (NO_THEME.has(tpl)) continue
     const html = readText(`resources/${tpl}.html`)
     must(html.includes('href="{{themeBaseCss}}"'), `${tpl} 应 link themeBaseCss`)
     must(html.includes('href="{{themeComponentsCss}}"'), `${tpl} 应 link themeComponentsCss`)
@@ -145,6 +150,7 @@ check("模板 link 的是 theme/ 下的两份主题样式表", () => {
   }
   /** 字体与元素底由公共数据注入，模板里只留占位 */
   for (const tpl of Object.values(TPL)) {
+    if (NO_THEME.has(tpl)) continue
     const html = readText(`resources/${tpl}.html`)
     must(html.includes("{{@themeFontFace}}"), `${tpl} 应注入 themeFontFace`)
     must(html.includes("{{@themeArt}}"), `${tpl} 应注入 themeArt`)
@@ -153,6 +159,7 @@ check("模板 link 的是 theme/ 下的两份主题样式表", () => {
 
 check("模板用的是主题的卡片结构（head-card / body-card / foot-card）", () => {
   for (const tpl of Object.values(TPL)) {
+    if (NO_THEME.has(tpl)) continue
     const html = readText(`resources/${tpl}.html`)
     for (const cls of ["card head-card", "card body-card", "card foot-card", "header", "game-name", "copyright"]) {
       must(new RegExp(`class="${cls}"`).test(html) || new RegExp(`class="[^"]*\\b${cls.split(" ").pop()}\\b`).test(html), `${tpl} 缺少主题类名 ${cls}`)

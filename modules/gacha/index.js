@@ -18,7 +18,7 @@ import { DATA_VERSION, VERSIONS } from "./rules.js"
 import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
 import { mutateSim, readSim, remainingOf, stateOf } from "./sim-store.js"
 import { defaultGacha, mutateUser, readUser } from "./store.js"
-import { drawTen, summarize } from "./ten.js"
+import { drawTen } from "./ten.js"
 import { pinkQueryText } from "./text.js"
 import { pinkData, saveData, settingsData, tenData } from "./view.js"
 
@@ -144,15 +144,20 @@ export async function ten(ctx, e, msg) {
 
     const list = parsed.pool === "角色" ? entry.char5 : entry.weapon5
     const target = Math.min(Math.max(parsed.target, 0), Math.max(0, list.length - 1))
-    const { draws, next } = drawTen({ state: stateOf(user, parsed.pool), entry, target })
-    const summary = summarize(draws)
+    const { cards, next } = drawTen({ state: stateOf(user, parsed.pool), entry, target })
 
-    const sent = await renderImageOnly(ctx, e, TPL.gachaTen, () =>
-      tenData(draws, summary, {
-        remaining: Number.isFinite(remaining) ? remaining - 1 : Infinity,
-        pool: parsed.pool,
-      }),
-    )
+    /** 页头：群名片 + 距上次五星的抽数 + 池名 / 定轨命定（照原版） */
+    const nickname = String(e?.sender?.card || e?.sender?.nickname || e?.nickname || `QQ ${qq.slice(-4)}`)
+    const header = {
+      name: nickname,
+      info: `累计「${next.pity}抽」`,
+      isWeapon: parsed.pool === "武器",
+      poolName: parsed.pool === "角色" ? `角色池：${entry.char5[target] ?? entry.char5[0]}` : "",
+      bingWeapon: parsed.pool === "武器" ? entry.weapon5[target] ?? "" : "",
+      lifeNum: next.fate ?? 0,
+    }
+
+    const sent = await renderImageOnly(ctx, e, TPL.gachaTen, () => tenData(cards, header))
     /** 图没发出去：不扣次、不推进 */
     if (!sent) return true
 

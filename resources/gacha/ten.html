@@ -3,95 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <title>{{title}}</title>
-  {{if miaoReady}}
-  <link rel="preload" href="{{fontBody}}" as="font" type="font/woff" crossorigin />
-  <link rel="preload" href="{{fontNumber}}" as="font" type="font/woff" crossorigin />
-  {{/if}}
-  <link rel="stylesheet" type="text/css" href="{{themeBaseCss}}" />
-  <link rel="stylesheet" type="text/css" href="{{themeComponentsCss}}" />
+  <link rel="stylesheet" type="text/css" href="{{pluginRes}}gacha/ten.css" />
   <style>
+    /* 只注入字体，不写任何色值（版式与配色都在 ten.css 里，照搬原版） */
     {{@themeFontFace}}
-    :root {
-      {{@themeArt}}
-    }
-
-    /* 十连：两行五列卡面，星级决定描边颜色 */
-    .ten-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .ten-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
-    .ten-card {
-      border: 1px solid var(--line-soft);
-      border-radius: 8px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .ten-card.stars-5 {
-      border-color: var(--gold);
-    }
-    .ten-card.stars-4 {
-      border-color: var(--line-strong, var(--line-soft));
-    }
-    .ten-card .star {
-      font-size: 15px;
-      color: var(--gold);
-      letter-spacing: 1px;
-    }
-    .ten-card.stars-3 .star {
-      color: var(--muted);
-    }
-    .ten-card .name {
-      margin-top: 6px;
-      font-size: 16px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .summary {
-      padding: 8px 2px 2px;
-      color: var(--gold);
-    }
   </style>
 </head>
-<body class="page--elem" style="zoom:{{renderScale}}">
-  <div class="page page--elem">
-    <div class="page-inner">
-      <div class="card head-card">
-        <div class="header">
-          <div class="game-name">Together-Plugin · 抽卡</div>
-          <div class="title">{{title}}</div>
-          <div class="subtitle">{{subtitle}}</div>
+<body>
+  <div class="container">
+    {{if nowFive < 4}}
+    <div class="info-bg info-name">{{name}}</div>
+    <div class="info-bg info-count">{{info}}</div>
+    {{if isWeapon}}
+    {{if bingWeapon}}
+    <div class="info-bg poor-info">定轨：{{bingWeapon}}</div>
+    <div class="info-bg poor-bing">命定值：{{lifeNum}}</div>
+    {{/if}}
+    {{else if poolName}}
+    <div class="info-bg poor-info">{{poolName}}</div>
+    {{/if}}
+    {{/if}}
+
+    <div class="list-box">
+      {{each cards card}}
+      <div class="item">
+        <div class="item-bg-box">
+          <img class="item-bg" src="{{pluginRes}}gacha/items/bg.png" />
+          {{if card.type === 'weapon' && card.star === 5}}
+          <img class="item-bg-weapon" src="{{pluginRes}}gacha/items/bgWeapon.png" />
+          {{/if}}
         </div>
-      </div>
+        <img class="item-shadow" src="{{pluginRes}}gacha/items/shadow-{{card.star}}{{if card.rand}}-{{card.rand}}{{/if}}.png" />
+        <img class="item-shadow2" src="{{pluginRes}}gacha/items/bg2.png" />
 
-      <div class="card body-card">
-        <div class="ten-grid">
-          {{each rows row}}
-          <div class="ten-row">
-            {{each row card}}
-            <div class="ten-card stars-{{card.stars}}">
-              <div class="star">{{card.stars}}★</div>
-              <div class="name">{{card.name}}</div>
-            </div>
-            {{/each}}
-          </div>
-          {{/each}}
+        {{if card.type === 'weapon'}}
+        <div class="item-weapon-box">
+          <span class="item-character-img" style="background-image:url({{card.art}})"></span>
         </div>
-        <div class="summary">{{summary}}</div>
-      </div>
+        {{else}}
+        <div class="item-img-box">
+          <span class="item-character-img" style="background-image:url({{card.art}})"></span>
+        </div>
+        {{/if}}
 
-      <div class="page-tip">{{tip}}</div>
+        {{if card.star === 5 && nowFive < 4}}
+        <div class="times">「{{card.num}}抽」</div>
+        {{/if}}
 
-      <div class="card foot-card">
-        <div class="copyright">Created By {{yunzaiName}} <span class="version">{{yunzaiVersion}}</span> &amp; Together-Plugin <span class="version">{{version}}</span></div>
+        {{if card.elementIcon}}
+        <img class="item-element" src="{{pluginRes}}gacha/items/{{card.elementIcon}}.png" />
+        {{/if}}
+        <img class="item-star" src="{{pluginRes}}gacha/items/s-{{card.star}}.png" />
       </div>
+      {{/each}}
     </div>
+
+    <div class="logo">Together-Plugin {{version}}</div>
   </div>
+
+  <svg viewBox="0 0 302.22 1333.94" height="0" width="0">
+    <clipPath id="wishframe" transform="scale(0.003308 0.00074965)" clipPathUnits="objectBoundingBox">
+      <path
+        d="M0.01 168.12l0 -9.64c4.32,-21.34 12,-32.33 25.46,-25.58 -2.35,-10.3 -1.53,-26.06 5.79,-25.96 19.18,0.25 29.95,-3.14 40.24,-13.16 -4.5,-66.43 51.39,-54.26 79.61,-93.78l0 0c28.22,39.52 84.1,27.34 79.61,93.78 10.29,10.02 21.06,13.41 40.24,13.16 7.32,-0.1 8.13,15.66 5.79,25.96 13.46,-6.75 21.14,4.24 25.46,25.58l0 9.64 0.01 0 0 1004.21 -0.01 0 0 3.13c-4.32,21.34 -12,32.33 -25.46,25.58 2.35,10.3 1.53,26.06 -5.79,25.96 -19.18,-0.25 -29.95,3.14 -40.24,13.16 4.5,66.43 -51.39,54.26 -79.61,93.78l0 0c-28.22,-39.52 -84.1,-27.34 -79.61,-93.78 -10.29,-10.02 -21.06,-13.41 -40.24,-13.16 -7.32,0.1 -8.13,-15.66 -5.79,-25.96 -13.46,6.75 -21.14,-4.24 -25.46,-25.58l0 -3.13 -0.01 0 0 -1004.21 0.01 0z"
+      />
+    </clipPath>
+  </svg>
 </body>
 </html>

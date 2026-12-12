@@ -94,3 +94,50 @@ export async function currentPool(opts = {}) {
     return null
   }
 }
+/** 元素 → 图标名（素材里的文件名） */
+const ELEMENT_ICON = { pyro: "火", hydro: "水", anemo: "风", electro: "雷", dendro: "草", cryo: "冰", geo: "岩" }
+
+/** 武器类型 → 图标名 */
+const WEAPON_ICON = { sword: "单手剑", claymore: "大剑", polearm: "枪", bow: "弓", catalyst: "法器" }
+
+const roleCache = new Map()
+const weaponCache = new Map()
+
+/** 角色资料：元素图标 + 卡面（读 miao 的 `character/<名>/data.json`） */
+export function roleInfo(name) {
+  if (!name) return { elementIcon: "", art: "" }
+  if (roleCache.has(name)) return roleCache.get(name)
+  let info = { elementIcon: "", art: "" }
+  try {
+    const dir = path.join(artDir("角色"), name)
+    const data = JSON.parse(fs.readFileSync(path.join(dir, "data.json"), "utf8"))
+    info = {
+      elementIcon: ELEMENT_ICON[data?.elem] ?? "",
+      art: artOf(name, "角色"),
+    }
+  } catch {
+    /** 缺资料就只给占位 */
+  }
+  roleCache.set(name, info)
+  return info
+}
+
+/** 武器资料：类型图标 + 卡面（`weapon/<类型>/<名>/data.json`） */
+export function weaponInfo(name) {
+  if (!name) return { typeIcon: "", art: "" }
+  if (weaponCache.has(name)) return weaponCache.get(name)
+  let info = { typeIcon: "", art: "" }
+  try {
+    const root = artDir("武器")
+    for (const type of fs.readdirSync(root)) {
+      const dir = path.join(root, type, name)
+      if (!fs.existsSync(dir)) continue
+      info = { typeIcon: WEAPON_ICON[type] ?? "", art: artOf(name, "武器") }
+      break
+    }
+  } catch {
+    /** 缺目录就只给占位 */
+  }
+  weaponCache.set(name, info)
+  return info
+}
