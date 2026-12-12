@@ -96,33 +96,39 @@ check("份数折算：角色 k 份 = k−1 命，武器 k 份 = 精 k", () => {
   must(tierText("角色", 0) === "未获得", "零份")
 })
 
-check("180 抽角色：分档与平均与模型一致", () => {
+check("180 抽角色：一行一个命座，右列是拿到它的概率", () => {
   const board = probabilityBoard(parse("#抽卡概率 180"))
-  same(board.rows.map(row => row.detail), [
-    "至少 3 份",
-    "至少 2 份",
-    "至少 2 份",
-    "至少 1 份",
-    "至少 1 份",
-    "1.64 份",
+  /** 0–6 命 + 平均；0 命意为「至少 1 个」 */
+  same(board.rows.map(row => row.label), [
+    "0 命",
+    "1 命",
+    "2 命",
+    "3 命",
+    "4 命",
+    "5 命",
+    "6 命",
+    "平均",
   ])
-  same(board.rows.map(row => row.value), ["2 命", "1 命", "1 命", "0 命", "0 命", "0.64 命"])
-  must(board.rows.length === THRESHOLDS.length + 1, "五档 + 平均共六行")
-  must(board.target === null, "没给目标时不该有目标行")
+  same(board.rows.map(row => row.value), ["100%", "52.6%", "10.5%", "1.2%", "0.1%", "0%", "0%", "0.64 命"])
+  must(board.rows.at(-1).label === "平均", "最后一行应为平均")
 })
 
-check("目标行：2 命需要 3 份，概率 10.5%", () => {
+check("设了目标：只在对应命座那行加「（目标）」", () => {
   const board = probabilityBoard(parse("#抽卡概率 180 2命"))
-  must(board.target.label === "目标 2 命", `目标标签不对：${board.target.label}`)
-  must(board.target.detail === "需获得 3 个", `目标说明不对：${board.target.detail}`)
-  must(board.target.percent === "10.5%", `应 10.5%，实际 ${board.target.percent}`)
+  const row = board.rows.find(item => item.label.includes("目标"))
+  must(row, "应有一行标出目标")
+  must(row.label === "2 命（目标）", `目标行应为「2 命（目标）」，实际 ${row.label}`)
+  must(row.value === "10.5%", `目标行概率应为 10.5%，实际 ${row.value}`)
+  /** 不再有单独的目标行，避免和命座行撞车 */
+  must(board.rows.filter(item => item.label.includes("目标")).length === 1, "目标标记只应出现一次")
 })
 
-check("武器池：数值按精练展示", () => {
+check("武器池：按精炼分行", () => {
   const board = probabilityBoard(parse("#抽卡概率 180 武器"))
   must(board.subtitle.includes("武器池"), "副标题应标武器池")
+  same(board.rows.slice(0, 5).map(row => row.label), ["精 1", "精 2", "精 3", "精 4", "精 5"])
   const average = board.rows.at(-1)
-  must(/^[\d.]+ 个（精 [\d.]+）$/.test(average.value), `平均行应为精炼，实际 ${average.value}`)
+  must(/^精 [\d.]+$/.test(average.value), `平均行应为精炼，实际 ${average.value}`)
 })
 
 await finish()

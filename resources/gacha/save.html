@@ -55,6 +55,15 @@
     .save-table tr.incentive:first-of-type td {
       border-top: 1px solid var(--line-soft);
     }
+    /* 备注：跟着表格一起走，别在卡片外面单独飘一行 */
+    .table-note {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body class="page--elem" style="zoom:{{renderScale}}">
@@ -97,9 +106,8 @@
             {{/each}}
           </tbody>
         </table>
+        <div class="table-note">{{tip}}</div>
       </div>
-
-      <div class="page-tip">{{tip}}</div>
 
       <div class="card foot-card">
         <div class="copyright">Created By {{yunzaiName}} <span class="version">{{yunzaiVersion}}</span> &amp; Together-Plugin <span class="version">{{version}}</span></div>

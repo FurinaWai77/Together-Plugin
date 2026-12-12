@@ -93,6 +93,7 @@ const GACHA_HELP_ORDER = [
   "gachaProbability",
   "gachaTen",
   "gachaSwitch",
+  "gachaHelp",
 ]
 
 /**
@@ -102,7 +103,7 @@ const GACHA_HELP_ORDER = [
  * 这一页就是「能涵盖全部抽卡指令的最少数量」。
  */
 export function gachaHelpData() {
-  const list = COMMANDS.filter(c => c.ready && c.module === "gacha" && c.key !== "gachaHelp")
+  const list = COMMANDS.filter(c => c.ready && c.module === "gacha")
     .sort((a, b) => {
       const ai = GACHA_HELP_ORDER.indexOf(a.key)
       const bi = GACHA_HELP_ORDER.indexOf(b.key)

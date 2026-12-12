@@ -191,33 +191,33 @@ export function probabilityBoard(parsed) {
   const result = probability(parsed.pulls, state)
   const pool = parsed.pool
 
-  /** 六行：五个概率档 + 平均；左列是概率，右列是「至少能获得几个」 */
-  const rows = THRESHOLDS.map((threshold, index) => {
-    const copies = result.tiers[index]
-    return {
-      label: `${threshold}%`,
+  /**
+   * 每个命座（武器是精炼）一行，右列是「拿到它」的概率。
+   *
+   * 以前是「10% 门槛 → 最多几命」，会出现「2 命」在不同行重复、还和目标行撞车的歧义；
+   * 直接按命座列，一行一个结论。
+   */
+  const maxLevel = pool === "角色" ? 6 : 5
+  const rows = []
+  for (let level = pool === "角色" ? 0 : 1; level <= maxLevel; level++) {
+    const copies = pool === "角色" ? level + 1 : level
+    const chance = copies < result.atLeast.length ? result.atLeast[copies] : 0
+    const mark = parsed.target === level ? "（目标）" : ""
+    rows.push({
+      label: pool === "角色" ? `${level} 命${mark}` : `精 ${level}${mark}`,
       detail: "",
-      value: copies > 0 ? `至少 ${copies} 个（${tierText(pool, copies)}）` : "未获得",
-    }
-  })
+      value: percentText(chance),
+    })
+  }
   const averageCopies = Math.round(result.average * 100) / 100
   rows.push({
     label: "平均",
     detail: "",
-    value: pool === "角色" ? `${averageCopies} 个（${Math.round((averageCopies - 1) * 100) / 100} 命）` : `${averageCopies} 个（精 ${averageCopies}）`,
+    value: pool === "角色" ? `${Math.round((averageCopies - 1) * 100) / 100} 命` : `精 ${averageCopies}`,
   })
 
   /** 目标：给了就单独算一行 */
-  let target = null
-  if (parsed.target !== undefined) {
-    const copies = pool === "角色" ? parsed.target + 1 : parsed.target
-    const chance = copies < result.atLeast.length ? result.atLeast[copies] : 0
-    target = {
-      label: pool === "角色" ? `目标 ${parsed.target} 命` : `目标 精 ${parsed.target}`,
-      detail: pool === "角色" ? `需获得 ${copies} 个` : `需获得 ${copies} 把`,
-      percent: percentText(chance),
-    }
-  }
+
 
   /** 副标题用大白话：抽多少、什么池、之前垫了几抽、上次歪没歪 */
   const parts = [`${parsed.pulls} 抽`, `${pool}池`]
@@ -229,8 +229,7 @@ export function probabilityBoard(parsed) {
   return {
     title: "抽卡概率",
     subtitle: parts.join(" · "),
-    head: ["概率", "至少可获得"],
-    target,
+    head: ["可获得", "概率"],
     rows,
     tip: "估算结果，非游戏内保证；角色按未拥有计算，武器按精炼计算",
     dataVersion: "社区模型",

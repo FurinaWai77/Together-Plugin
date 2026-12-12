@@ -17,34 +17,37 @@
 
     /* 概率页：左边「有多大把握」，右边「至少能拿到几个」，两列对齐 */
     .prob-head {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      padding: 0 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 22px 8px;
       color: var(--muted);
       border-bottom: 1px solid var(--line-soft);
     }
-    .prob-head span:last-child {
-      text-align: right;
-    }
-    .target-row,
     .prob-row {
-      display: grid;
-      grid-template-columns: 220px 1fr 150px;
-      align-items: baseline;
-      gap: 10px;
-      padding: 12px 2px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 22px;
       border-bottom: 1px solid var(--line-soft);
+    }
+    /* 中间用一条细引导线把「命座」和「概率」连起来，避免整行空一大块 */
+    .prob-row .leader {
+      flex: 1;
+      height: 1px;
+      background: var(--line-soft);
+      opacity: 0.7;
     }
     .prob-row:last-child {
       border-bottom: none;
     }
-    .prob-row .label,
-    .target-row .label {
+    .prob-row .label {
       color: var(--muted);
+    }
+    .prob-row .label,
+    .prob-row .value {
       white-space: nowrap;
     }
     .prob-row .value {
-      grid-column: 2 / span 2;
       text-align: right;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
@@ -52,18 +55,7 @@
     .target-row {
       border-bottom: 1px solid var(--line-soft);
     }
-    .target-row .label {
-      color: var(--gold);
-    }
-    .target-row .detail {
-      color: var(--muted);
-    }
-    .target-row .percent {
-      text-align: right;
-      color: var(--gold);
-      font-size: 30px;
-      font-variant-numeric: tabular-nums;
-    }
+
   </style>
 </head>
 <body class="page--elem" style="zoom:{{renderScale}}">
@@ -82,16 +74,10 @@
           <span>{{head[0]}}</span>
           <span>{{head[1]}}</span>
         </div>
-        {{if target}}
-        <div class="target-row">
-          <span class="label">{{target.label}}</span>
-          <span class="detail">{{target.detail}}</span>
-          <span class="percent">{{target.percent}}</span>
-        </div>
-        {{/if}}
         {{each rows row}}
         <div class="prob-row">
           <span class="label">{{row.label}}</span>
+          <span class="leader"></span>
           <span class="value">{{row.value}}</span>
         </div>
         {{/each}}
