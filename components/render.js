@@ -149,7 +149,14 @@ export const templateData = (tpl, data = {}) => ({
 /**
  * 调框架渲染
  *
- * `e.runtime.render` 是 TRSS 的正常入口；没有 runtime（老版本 / 桩）时退回 `ctx.renderImg`。
+ * `e.runtime.render` 是 TRSS 的正常入口，但**它按插件目录名找模板**：
+ * 目录被改名 / 名字与代码里的身份不一致时，会拿不到模板，表现为「所有 HTML 图都不出来」。
+ *
+ * 因此这里走两级：
+ *   1. 先走 `e.runtime.render(PLUGIN_DIR, ...)`（正常路径，带框架的缓存与 saveId）
+ *   2. 任何失败都退回 `renderDirect()` —— 它用**绝对路径**（`pluginRoot`）直接调框架 puppeteer，
+ *      完全不经过「插件名 → 目录」这一步。cron 用的就是这条链路。
+ *
  * `retType: "base64"` 让框架**不要自己发**，由调用方把图和文案合成一条消息。
  */
 export async function renderImage(ctx, e, tpl, data = {}) {
@@ -157,23 +164,30 @@ export async function renderImage(ctx, e, tpl, data = {}) {
     log("error", `[Compass][render] 模板不存在：${tpl}`)
     return null
   }
-  const render = e?.runtime?.render?.bind(e.runtime) ?? ctx?.renderImg?.bind(ctx)
-  if (typeof render !== "function") {
-    log("error", `[Compass][render] 拿不到渲染入口（${tpl}）`)
-    return null
+
+  const render = e?.runtime?.render?.bind(e.runtime)
+  if (typeof render === "function") {
+    try {
+      /**
+       * 第一个参数是**框架要去找的目录名**（`plugins/<名字>/resources/...`），
+       * 所以必须用 `PLUGIN_DIR`，不能用插件身份名。
+       */
+      const img = await render(PLUGIN_DIR, tpl, templateData(tpl, data), { e, retType: "base64" })
+      if (img === true) return true
+      if (img) return asImage(img)
+      log("warn", `[Compass][render] 框架渲染没有返回图（${tpl}），改用直连 puppeteer`)
+    } catch (err) {
+      log("warn", `[Compass][render] 框架渲染失败（${tpl}），改用直连 puppeteer：${String(err?.message ?? err)}`)
+    }
   }
+
+  /** 兜底：绝对路径直连，与 cron 同一条链路，不经过框架的插件名解析 */
   try {
-    /**
- * 第一个参数是**框架要去找的目录名**（`plugins/<名字>/resources/...`），
- * 所以必须用 `PLUGIN_DIR`，不能用插件身份名：目录还没跟着改名时，用身份名会找不到模板，
- * 表现就是「所有 HTML 图都出不来」。
- */
-const img = await render(PLUGIN_DIR, tpl, templateData(tpl, data), { e, retType: "base64" })
-    if (!img) return null
-    if (img === true) return true
+    const img = await renderDirect(tpl, data)
+    if (!img || img === true) return img
     return asImage(img)
   } catch (err) {
-    log("error", `[Compass][render] 渲染失败（${tpl}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass][render] 直连渲染也失败（${tpl}）：${String(err?.message ?? err)}`)
     return null
   }
 }
