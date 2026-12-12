@@ -16,8 +16,8 @@ export function pinkQueryText(values, now = Date.now()) {
   const when = formatDateTime(Number(values?.updatedAt) || now)
 
   return [
-    `粉球 ${pulls.粉球} · 原石 ${stones} · 结晶 ${crystals} · 星辉 ${starglitter}`,
-    `当前可抽 ${pulls.total}（${pulls.粉球} + ${pulls.fromStone} + ${pulls.fromStarglitter}）`,
+    `粉球 ${pulls.粉球} 个 · 原石 ${stones} · 结晶 ${crystals} · 星辉 ${starglitter} 个`,
+    `可抽 ${pulls.total} 次（粉球 ${pulls.粉球} + 原石 ${pulls.fromStone} + 星辉 ${pulls.fromStarglitter}）`,
     `更新于 ${when}`,
   ].join("\n")
 }

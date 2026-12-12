@@ -15,50 +15,57 @@
       {{@themeArt}}
     }
 
-    /* 设置页：摘要 → 明细 → 可修改指令，三段竖排 */
+    /* 设置页：上面是当前设定，中间是算法明细，下面是能改的指令。
+       行距压得比别的页紧一些，否则七八条指令会把图拉得很长。 */
     .setting-row,
-    .detail-row,
-    .command-row {
-      display: flex;
+    .detail-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 120px;
       align-items: baseline;
-      gap: 12px;
+      gap: 10px;
       padding: 8px 2px;
       border-bottom: 1px solid var(--line-soft);
     }
-    .setting-row:last-child,
-    .detail-row:last-child,
-    .command-row:last-child {
-      border-bottom: none;
-    }
     .setting-row .label,
     .detail-row .label {
-      flex: none;
-      width: 132px;
       color: var(--muted);
     }
     .setting-row .value,
     .detail-row .detail {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .setting-row .value {
+      grid-column: 2 / span 2;
     }
     .detail-row .pulls {
-      flex: none;
-      min-width: 72px;
       text-align: right;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    .command-row .cmd {
+    .detail-row:last-child,
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .section-title {
+      padding: 4px 2px 6px;
+      color: var(--gold);
+    }
+    .section-title + .setting-row,
+    .section-title + .detail-row {
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .command-row {
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--line-soft);
       font-size: 16px;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
-    .section-title {
-      padding: 4px 2px 8px;
-      color: var(--gold);
+    .command-row:last-child {
+      border-bottom: none;
     }
   </style>
 </head>
@@ -69,21 +76,19 @@
         <div class="header">
           <div class="game-name">Together-Plugin · 抽卡</div>
           <div class="title">{{title}}</div>
-          <div class="subtitle">数据版本 {{dataVersion}}</div>
+          <div class="subtitle">按 {{dataVersion}} 版本数据计算</div>
         </div>
       </div>
 
       <div class="card body-card">
-        <div class="section-title">当前设定</div>
+        <div class="section-title">当前设置</div>
         {{each summary item}}
         <div class="setting-row">
           <span class="label">{{item.label}}</span>
           <span class="value">{{item.value}}</span>
         </div>
         {{/each}}
-      </div>
 
-      <div class="card body-card">
         <div class="section-title">{{detailTitle}}</div>
         {{each items item}}
         <div class="detail-row">
@@ -95,11 +100,9 @@
       </div>
 
       <div class="card body-card">
-        <div class="section-title">可修改</div>
+        <div class="section-title">可修改项（发送以下任一指令）</div>
         {{each commands cmd}}
-        <div class="command-row">
-          <span class="cmd">{{cmd}}</span>
-        </div>
+        <div class="command-row">{{cmd}}</div>
         {{/each}}
       </div>
 

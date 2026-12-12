@@ -21,12 +21,12 @@ export function pinkData(values, now = Date.now()) {
   const starglitter = Number(values?.星辉) || 0
 
   return {
-    title: "粉球 · 当前可抽",
+    title: "当前可抽次数",
     total: pulls.total,
     rows: [
       {
         label: "粉球",
-        detail: `${pulls.粉球}`,
+        detail: `${pulls.粉球} 个`,
         pulls: `${pulls.粉球}`,
         note: "",
       },
@@ -34,17 +34,17 @@ export function pinkData(values, now = Date.now()) {
         label: "原石 + 结晶",
         detail: `${stones} + ${crystals}`,
         pulls: `${pulls.fromStone}`,
-        note: `余 ${pulls.remainderStone}`,
+        note: pulls.remainderStone ? `剩余 ${pulls.remainderStone} 原石` : "",
       },
       {
         label: "星辉",
-        detail: `${starglitter}`,
+        detail: `${starglitter} 个`,
         pulls: `${pulls.fromStarglitter}`,
-        note: `余 ${pulls.remainderStarglitter}`,
+        note: pulls.remainderStarglitter ? `剩余 ${pulls.remainderStarglitter} 个` : "",
       },
     ],
     updatedAt: formatDateTime(Number(values?.updatedAt) || now),
-    tip: "星辉按可换抽数折算，兑换后请更新数量",
+    tip: "星辉按每 5 个兑换 1 抽计入；兑换后请更新记录",
   }
 }
 /**
@@ -55,7 +55,7 @@ export function pinkData(values, now = Date.now()) {
  */
 export function saveData(table, currentVersion) {
   const columns = table.columns.map(({ name, days }) => ({
-    label: name === currentVersion ? `${name}（余 ${days} 天）` : name,
+    label: name === currentVersion ? `${name}（还剩 ${days} 天）` : name,
   }))
 
   /** 数值列右对齐、小数点对齐：统一补成字符串，模板只负责 text-align */
@@ -63,12 +63,13 @@ export function saveData(table, currentVersion) {
   const incentives = table.incentives.map(row => ({ label: row.label, cells: row.cells.map(String) }))
 
   return {
-    title: "攒抽 · 各版本可攒",
+    title: "各版本可攒抽数",
+    subtitle: `按 ${DATA_VERSION} 版本的数据估算 · 单位：抽`,
     columns,
     rows,
     incentives,
     dataVersion: DATA_VERSION,
-    tip: "估算，非游戏内保证；星尘按商店每月 5 抽计，激励未计入四档",
+    tip: "结果为估算，非游戏内保证；星尘按每月 5 抽计入；激励单列，不计入上方四行",
   }
 }
 
@@ -86,17 +87,17 @@ export function settingsData(save, current) {
   const tier = TIERS.find(item => item.key === "both")
   const items = tierBreakdown(version, days, tier).map(item => ({
     label: item.label,
-    detail: item.detail,
+    detail: `${item.detail} = ${item.gems} 原石`,
     pulls: String(toPulls(item.gems)),
   }))
 
   return {
-    title: "攒抽设置",
+    title: "攒抽计算说明",
     summary: settingsSummary(save),
-    detailTitle: `${current.version}（${days} 天）· ${tier.label} 明细`,
+    detailTitle: `${current.version} 版本（剩余 ${days} 天）· ${tier.label} 的明细`,
     items,
     commands: [
-      "#攒抽设置 首充 已氪 6480",
+      "#攒抽设置 首充 已买 6480",
       "#攒抽设置 首充 重置",
       "#攒抽设置 激励 开 看播 5",
       "#攒抽设置 激励 开 直播 20",
@@ -105,7 +106,7 @@ export function settingsData(save, current) {
       "#攒抽设置 重置",
     ],
     dataVersion: DATA_VERSION,
-    tip: "只改自己账号的预设；星尘不读余额，按每月 5 抽计",
+    tip: "仅影响本人记录；星尘按每月 5 抽计入，不读取实际余额",
   }
 }
 

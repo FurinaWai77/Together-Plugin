@@ -15,62 +15,53 @@
       {{@themeArt}}
     }
 
-    /* 概率页：目标一行 + 五档门槛 + 平均；数值右对齐 */
-    .target-row {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      padding: 10px 2px 12px;
+    /* 概率页：左边「有多大把握」，右边「至少能拿到几个」，两列对齐 */
+    .prob-head {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      padding: 0 2px 8px;
+      color: var(--muted);
       border-bottom: 1px solid var(--line-soft);
     }
-    .target-row .label {
-      flex: none;
-      width: 96px;
-      color: var(--muted);
-    }
-    .target-row .detail {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .target-row .percent {
-      flex: none;
-      min-width: 96px;
+    .prob-head span:last-child {
       text-align: right;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
     }
-
+    .target-row,
     .prob-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: 220px 1fr 150px;
       align-items: baseline;
-      gap: 12px;
-      padding: 8px 2px;
+      gap: 10px;
+      padding: 12px 2px;
       border-bottom: 1px solid var(--line-soft);
     }
     .prob-row:last-child {
       border-bottom: none;
     }
-    .prob-row .label {
-      flex: none;
-      width: 72px;
+    .prob-row .label,
+    .target-row .label {
       color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .prob-row .detail {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
     .prob-row .value {
-      flex: none;
-      min-width: 96px;
+      grid-column: 2 / span 2;
       text-align: right;
       color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .target-row {
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .target-row .label {
+      color: var(--gold);
+    }
+    .target-row .detail {
+      color: var(--muted);
+    }
+    .target-row .percent {
+      text-align: right;
+      color: var(--gold);
+      font-size: 30px;
       font-variant-numeric: tabular-nums;
     }
   </style>
@@ -87,6 +78,10 @@
       </div>
 
       <div class="card body-card">
+        <div class="prob-head">
+          <span>{{head[0]}}</span>
+          <span>{{head[1]}}</span>
+        </div>
         {{if target}}
         <div class="target-row">
           <span class="label">{{target.label}}</span>
@@ -97,7 +92,6 @@
         {{each rows row}}
         <div class="prob-row">
           <span class="label">{{row.label}}</span>
-          <span class="detail">{{row.detail}}</span>
           <span class="value">{{row.value}}</span>
         </div>
         {{/each}}

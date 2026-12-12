@@ -113,8 +113,8 @@ check("180 抽角色：分档与平均与模型一致", () => {
 
 check("目标行：2 命需要 3 份，概率 10.5%", () => {
   const board = probabilityBoard(parse("#抽卡概率 180 2命"))
-  must(board.target.label === "2 命", "目标标签")
-  must(board.target.detail === "需要 3 份", "目标需要 3 份")
+  must(board.target.label === "目标 2 命", `目标标签不对：${board.target.label}`)
+  must(board.target.detail === "需获得 3 个", `目标说明不对：${board.target.detail}`)
   must(board.target.percent === "10.5%", `应 10.5%，实际 ${board.target.percent}`)
 })
 
@@ -122,7 +122,7 @@ check("武器池：数值按精练展示", () => {
   const board = probabilityBoard(parse("#抽卡概率 180 武器"))
   must(board.subtitle.includes("武器池"), "副标题应标武器池")
   const average = board.rows.at(-1)
-  must(/^精 [\d.]+$/.test(average.value), `平均行应为精炼，实际 ${average.value}`)
+  must(/^[\d.]+ 个（精 [\d.]+）$/.test(average.value), `平均行应为精炼，实际 ${average.value}`)
 })
 
 await finish()

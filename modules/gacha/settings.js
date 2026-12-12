@@ -45,7 +45,8 @@ export function parseSettingsMessage(msg) {
     if (tokens[1] === "重置" && tokens.length === 2) {
       return { kind: SETTING_KIND.apply, patch: { 首充: { reset: true } } }
     }
-    if (tokens[1] !== "已氪" || tokens.length < 3) return { kind: SETTING_KIND.invalid }
+    /** 给普通用户看的是「已买」，老写法「已氪」也继续认 */
+    if (!["已买", "已氪"].includes(tokens[1]) || tokens.length < 3) return { kind: SETTING_KIND.invalid }
     const amounts = tokens.slice(2).map(Number)
     if (amounts.some(n => !AMOUNTS.has(n))) return { kind: SETTING_KIND.invalid }
     if (new Set(amounts).size !== amounts.length) return { kind: SETTING_KIND.invalid }
@@ -121,13 +122,17 @@ export function applySettings(save, patch) {
 
 /** 设置页顶部那几行摘要 */
 export function settingsSummary(save) {
+  const trackName = { 看播: "看直播打卡", 直播: "每日开播任务" }
   const items = [
-    { label: "跨度", value: `${save.跨度} 个版本` },
-    { label: "首充", value: save.首充已氪.length ? `已扣 ${save.首充已氪.join(" / ")}` : "全档 13,080 原石" },
+    { label: "显示版本数", value: `${save.跨度} 个` },
+    {
+      label: "首充双倍",
+      value: save.首充已氪.length ? `已购买 ${save.首充已氪.join(" / ")} 档` : "六个档位均未购买",
+    },
   ]
   for (const track of TRACKS) {
     const pref = save.激励[track]
-    items.push({ label: `激励·${track}`, value: pref.开 ? `开 · ${pref.天数} 天` : "关" })
+    items.push({ label: trackName[track] ?? track, value: pref.开 ? `开启，${pref.天数} 天` : "关闭" })
   }
   return items
 }

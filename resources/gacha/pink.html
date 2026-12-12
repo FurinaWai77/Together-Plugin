@@ -15,65 +15,54 @@
       {{@themeArt}}
     }
 
-    /* 粉球页：页头 + 三行折算 + 合计条 + 页脚
-       （骨架、类名、字号与配色一律照 Meta-Plugin；颜色只引用 :root 令牌） */
-
-    /* 合计：大号数字，页头正中 */
-    .pink-total {
+    /* 粉球页：顶部一个大数字，下面三行「有什么 → 能换几抽」 */
+    .total-box {
       display: flex;
       align-items: baseline;
       justify-content: center;
-      gap: 12px;
-      padding: 6px 0 2px;
+      gap: 10px;
+      padding: 10px 0 14px;
     }
-    .pink-total .value {
-      font-size: 56px;
-      line-height: 1.1;
+    .total-box .value {
+      font-size: 76px;
+      line-height: 1.05;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
-    .pink-total .unit {
-      font-size: 20px;
+    .total-box .unit {
+      font-size: 24px;
       color: var(--muted);
     }
 
-    /* 折算行：左侧名目，右侧抽数，余数挂在右侧小字 */
-    .pink-row {
-      display: flex;
+    .item-row {
+      display: grid;
+      grid-template-columns: 150px 260px 1fr 170px;
       align-items: baseline;
-      gap: 12px;
-      padding: 8px 2px;
+      gap: 10px;
+      padding: 11px 2px;
       border-bottom: 1px solid var(--line-soft);
     }
-    .pink-row:last-child {
+    .item-row:last-child {
       border-bottom: none;
     }
-    .pink-row .label {
-      flex: none;
-      width: 132px;
+    .item-row .label {
       color: var(--muted);
     }
-    .pink-row .detail {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .item-row .detail {
       font-variant-numeric: tabular-nums;
     }
-    .pink-row .pulls {
-      flex: none;
-      min-width: 64px;
+    .item-row .pulls {
       text-align: right;
+      padding-right: 24px;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    .pink-row .note {
-      flex: none;
-      min-width: 88px;
+    .item-row .note {
       text-align: right;
       font-size: 15px;
       color: var(--muted);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -84,17 +73,17 @@
         <div class="header">
           <div class="game-name">Together-Plugin · 抽卡</div>
           <div class="title">{{title}}</div>
-          <div class="subtitle">更新于 {{updatedAt}}</div>
+          <div class="subtitle">记录时间 {{updatedAt}}</div>
         </div>
       </div>
 
       <div class="card body-card">
-        <div class="pink-total">
+        <div class="total-box">
           <span class="value">{{total}}</span>
           <span class="unit">抽</span>
         </div>
         {{each rows row}}
-        <div class="pink-row">
+        <div class="item-row">
           <span class="label">{{row.label}}</span>
           <span class="detail">{{row.detail}}</span>
           <span class="pulls">{{row.pulls}} 抽</span>

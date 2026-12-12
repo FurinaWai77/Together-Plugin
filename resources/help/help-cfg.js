@@ -42,7 +42,7 @@ const GROUPS = [
 const HELP_ORDER = {
   coop: ["coopBoard", "coopJoin", "coopLeave", "coopFinish", "coopDissolve", "coopSwitch"],
   route: ["routeMenu", "routeSwitch"],
-  gacha: ["gachaPink", "gachaPinkQuery", "gachaPinkClear", "gachaSave", "gachaSaveSettings", "gachaProbability", "gachaTen", "gachaSwitch"],
+  gacha: ["gachaHelp", "gachaSwitch"],
   meta: ["helpSelf", "updateSelf"],
 }
 
@@ -62,6 +62,7 @@ const HELP_DESC = {
   coopSwitch: "切换本群联机模块开关",
   routeMenu: "路线查询的总菜单",
   routeSwitch: "切换本群路线查询开关",
+  gachaHelp: "查看抽卡模块的全部指令",
   gachaSave: "各版本能攒多少抽",
   gachaSaveSettings: "查看或修改攒抽设置",
   gachaProbability: "按抽数与保底算目标概率",
@@ -82,6 +83,38 @@ const HELP_DESC = {
  * `help: false` 的命令（如 `#路线 <词条>`）不进帮助页：它们是发出去给二级内容的入口，
  * 占着总表只会把真正要人记的命令挤下去。
  */
+/** 抽卡子帮助页的组内顺序：按「记录 → 计算 → 模拟 → 运维」排 */
+const GACHA_HELP_ORDER = [
+  "gachaPink",
+  "gachaPinkQuery",
+  "gachaPinkClear",
+  "gachaSave",
+  "gachaSaveSettings",
+  "gachaProbability",
+  "gachaTen",
+  "gachaSwitch",
+]
+
+/**
+ * 抽卡模块的子帮助页
+ *
+ * 总帮助页只留 `#抽卡帮助` 与 `#抽卡开关`，其余抽卡命令都在这页里 ——
+ * 这一页就是「能涵盖全部抽卡指令的最少数量」。
+ */
+export function gachaHelpData() {
+  const list = COMMANDS.filter(c => c.ready && c.module === "gacha" && c.key !== "gachaHelp")
+    .sort((a, b) => {
+      const ai = GACHA_HELP_ORDER.indexOf(a.key)
+      const bi = GACHA_HELP_ORDER.indexOf(b.key)
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
+    })
+    .map(c => ({ title: c.cmd, desc: HELP_DESC[c.key] || c.desc }))
+  return {
+    helpCfg: { title: "抽卡帮助", subTitle: "Together-Plugin · 抽卡指令" },
+    helpGroup: [{ group: "抽卡", list }],
+  }
+}
+
 export function helpData() {
   const helpGroup = GROUPS.map(g => {
     const list = COMMANDS.filter(c => c.ready && c.help !== false && c.module === g.module)
@@ -106,6 +139,17 @@ function orderOf(module, key) {
   const order = HELP_ORDER[module] || []
   const i = order.indexOf(key)
   return i === -1 ? order.length + 100 : i
+}
+
+/** 抽卡子帮助的纯文本回退 */
+export function gachaHelpText() {
+  const data = gachaHelpData()
+  const lines = [data.helpCfg.title]
+  for (const g of data.helpGroup) {
+    lines.push("", `【${g.group}】`)
+    for (const item of g.list) lines.push(`· ${item.title}　${item.desc}`)
+  }
+  return lines.join("\n")
 }
 
 /** 帮助图的纯文本回退（图挂了也得能看到命令） */

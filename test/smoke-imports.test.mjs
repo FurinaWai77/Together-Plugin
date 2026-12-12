@@ -116,6 +116,7 @@ check("每条 ready 命令的正则都能匹配自己的示例串", () => {
     routeLimits: "#上限与刷新",
     routeMining: "#锄地挖矿指令",
     gachaSave: "#攒抽",
+    gachaHelp: "#抽卡帮助",
     gachaTen: "#十连角色2",
     gachaProbability: "#抽卡概率 180 2命",
     gachaSaveSettings: "#攒抽设置 跨度 2",

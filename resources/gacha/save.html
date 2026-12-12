@@ -15,43 +15,40 @@
       {{@themeArt}}
     }
 
-    /* 攒抽表：版本做列、档位做行；数值右对齐、小数点对齐 */
+    /* 攒抽表：一列「投入情况」，后面每个版本一列。
+       宽度写死，免得表格按内容把整页撑得比其他图宽。 */
     .save-table {
-      width: 100%;
+      width: 700px;
       border-collapse: collapse;
       table-layout: fixed;
       font-variant-numeric: tabular-nums;
     }
     .save-table th,
     .save-table td {
-      padding: 9px 10px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--line-soft);
     }
-    /* 表头与数值列同向右对齐，别一个居中一个靠右，否则列看起来是歪的 */
     .save-table th {
       color: var(--gold);
       font-weight: 400;
       text-align: right;
       white-space: nowrap;
     }
-    .save-table th:first-child {
-      text-align: left;
-      width: 38%;
-    }
     .save-table th:first-child,
     .save-table td:first-child {
       text-align: left;
       color: var(--muted);
+      width: 44%;
       white-space: nowrap;
     }
     .save-table td.num {
       text-align: right;
       white-space: nowrap;
     }
-    .save-table tr:last-child td {
+    .save-table tbody tr:last-child td {
       border-bottom: none;
     }
-    /* 激励两行与四档分开，提示它们不计入合计 */
+    /* 激励两行：和上面四档隔开，一眼能看出是「另算的」 */
     .save-table tr.incentive td {
       color: var(--muted);
     }
@@ -67,7 +64,7 @@
         <div class="header">
           <div class="game-name">Together-Plugin · 抽卡</div>
           <div class="title">{{title}}</div>
-          <div class="subtitle">数据版本 {{dataVersion}} · 单位：抽</div>
+          <div class="subtitle">{{subtitle}}</div>
         </div>
       </div>
 

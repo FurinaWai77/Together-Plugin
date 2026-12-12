@@ -124,10 +124,10 @@ check("激励两轨只在开启时出现，且与版本列对齐", () => {
 check("明细拆项：大小月卡含月卡与纪行", () => {
   const items = tierBreakdown(VERSIONS["7.3"], 26, tierOf("both"))
   const labels = items.map(i => i.label)
-  for (const label of ["每日委托", "月卡", "活动", "深渊", "剧诗", "危战", "版本补偿", "前瞻", "纪行"]) {
+  for (const label of ["每日委托", "小月卡", "活动", "深境螺旋", "幻想真境剧诗", "幽境危战", "版本补偿", "前瞻直播", "大月卡（纪行）"]) {
     must(labels.includes(label), `明细里缺 ${label}`)
   }
-  const month = items.find(i => i.label === "月卡")
+  const month = items.find(i => i.label === "小月卡")
   must(month.gems === 90 * 26, "月卡应按天数算")
 })
 
@@ -135,7 +135,8 @@ check("设置解析：首充、激励、跨度、重置", () => {
   const parse = msg => parseSettingsMessage(msg)
   must(parse("#攒抽设置").kind === SETTING_KIND.show, "无参数应为 show")
   must(parse("#攒抽设置 首充 重置").patch.首充.reset === true, "首充重置")
-  same(parse("#攒抽设置 首充 已氪 6480 3280").patch.首充.已氪, [6480, 3280])
+  same(parse("#攒抽设置 首充 已买 6480 3280").patch.首充.已氪, [6480, 3280])
+  same(parse("#攒抽设置 首充 已氪 6480").patch.首充.已氪, [6480])
   same(parse("#攒抽设置 激励 开 看播 5").patch.激励, { track: "看播", 开: true, 天数: 5 })
   same(parse("#攒抽设置 激励 关 直播").patch.激励, { track: "直播", 开: false })
   must(parse("#攒抽设置 跨度 2").patch.跨度 === 2, "跨度")

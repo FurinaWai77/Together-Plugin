@@ -86,13 +86,19 @@ await check("并发改同一个人：两条命令都不会丢", async () => {
 
 check("粉球图的 view model 字段齐全", () => {
   const data = pinkData({ 粉球: 30, 原石: 12000, 结晶: 0, 星辉: 40, updatedAt: 1_800_000_000_000 })
-  must(data.title === "粉球 · 当前可抽", "标题不对")
+  must(data.title === "当前可抽次数", `标题不对：${data.title}`)
   must(data.total === 113, `合计应为 113，实际 ${data.total}`)
   must(data.rows.length === 3, "应有三行折算")
   for (const row of data.rows) {
     for (const key of ["label", "detail", "pulls", "note"]) must(key in row, `行里缺 ${key}`)
   }
-  must(data.rows[1].note === "余 0" && data.rows[2].note === "余 0", "余数文案不对")
+  /** 余数为 0 时该留空，不显示「剩 0」 */
+  must(data.rows[1].note === "" && data.rows[2].note === "", "余数为 0 时不该显示零头")
+
+  /** 有零头时才显示 */
+  const withRemainder = pinkData({ 粉球: 0, 原石: 150, 结晶: 10, 星辉: 7, updatedAt: 1_800_000_000_000 })
+  must(withRemainder.rows[1].note === "", "150+10 应整除，不该有零头")
+  must(withRemainder.rows[2].note === "剩余 2 个", `星辉零头应显示，实际「${withRemainder.rows[2].note}」`)
   must(Boolean(data.updatedAt) && Boolean(data.tip), "更新时间与页脚提示不能为空")
 })
 

@@ -18,7 +18,7 @@ import { pinkData, saveData, settingsData, tenData } from "../modules/gacha/view
 import { parseProbabilityMessage, probabilityBoard } from "../modules/gacha/probability.js"
 import { saveTable } from "../modules/gacha/income.js"
 import { defaultGacha } from "../modules/gacha/store.js"
-import { helpData, helpText } from "../resources/help/help-cfg.js"
+import { gachaHelpData, gachaHelpText, helpData, helpText } from "../resources/help/help-cfg.js"
 import { createChecker, must, pluginRoot, readText } from "./_helper.mjs"
 
 const { check, finish } = createChecker("渲染模板")
@@ -317,10 +317,18 @@ check("帮助图只有一页，且包含全部三个分组（联机 / 路线 / �
   for (const title of ["联机", "路线查询", "抽卡", "帮助与运维"]) {
     must(groups.includes(title), `帮助图缺少「${title}」分组，实际：${groups.join("、")}`)
   }
-  /** 帮助命令本身只应有一条，别又拆成两页 */
-  const helps = COMMANDS.filter(c => c.app === "help")
-  must(helps.length === 1, `帮助命令应只有一条，实际 ${helps.length} 条`)
-  must(helps[0].cmd === "#联机帮助", `帮助命令应为 #联机帮助，实际 ${helps[0].cmd}`)
+  /** 帮助入口两条：总帮助 + 抽卡子帮助（用户 2026-12-13 定的两级结构） */
+  const helps = COMMANDS.filter(c => c.app === "help").map(c => c.cmd)
+  must(helps.includes("#联机帮助"), `总帮助入口缺失，实际 ${helps.join("、")}`)
+  must(helps.includes("#抽卡帮助"), `抽卡子帮助入口缺失，实际 ${helps.join("、")}`)
+
+  /** 总帮助的抽卡分组只留「抽卡帮助」与「抽卡开关」两条 */
+  const gacha = data.helpGroup.find(g => g.group === "抽卡")
+  must(gacha && gacha.list.length === 2, `总帮助的抽卡分组应只有 2 条，实际 ${gacha?.list.length}`)
+  must(
+    gacha.list.map(i => i.title).join("、") === "#抽卡帮助、#抽卡开关",
+    `抽卡分组内容不对：${gacha.list.map(i => i.title).join("、")}`,
+  )
 })
 
 check("每条命令都落在正确的帮助分组里（没被兜底规则吞掉）", () => {

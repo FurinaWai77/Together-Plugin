@@ -191,20 +191,20 @@ export function probabilityBoard(parsed) {
   const result = probability(parsed.pulls, state)
   const pool = parsed.pool
 
-  /** 六行：五个门槛 + 平均 */
+  /** 六行：五个概率档 + 平均；左列是概率，右列是「至少能获得几个」 */
   const rows = THRESHOLDS.map((threshold, index) => {
     const copies = result.tiers[index]
     return {
       label: `${threshold}%`,
-      detail: copies > 0 ? `至少 ${copies} 份` : "未获得",
-      value: copies > 0 ? tierText(pool, copies) : "—",
+      detail: "",
+      value: copies > 0 ? `至少 ${copies} 个（${tierText(pool, copies)}）` : "未获得",
     }
   })
   const averageCopies = Math.round(result.average * 100) / 100
   rows.push({
     label: "平均",
-    detail: `${averageCopies} 份`,
-    value: pool === "角色" ? `${Math.round((averageCopies - 1) * 100) / 100} 命` : `精 ${averageCopies}`,
+    detail: "",
+    value: pool === "角色" ? `${averageCopies} 个（${Math.round((averageCopies - 1) * 100) / 100} 命）` : `${averageCopies} 个（精 ${averageCopies}）`,
   })
 
   /** 目标：给了就单独算一行 */
@@ -213,22 +213,26 @@ export function probabilityBoard(parsed) {
     const copies = pool === "角色" ? parsed.target + 1 : parsed.target
     const chance = copies < result.atLeast.length ? result.atLeast[copies] : 0
     target = {
-      label: pool === "角色" ? `${parsed.target} 命` : `精 ${parsed.target}`,
-      detail: `需要 ${copies} 份`,
+      label: pool === "角色" ? `目标 ${parsed.target} 命` : `目标 精 ${parsed.target}`,
+      detail: pool === "角色" ? `需获得 ${copies} 个` : `需获得 ${copies} 把`,
       percent: percentText(chance),
     }
   }
 
-  const pityText = parsed.pity ? `垫 ${parsed.pity}` : "零垫"
-  const guaranteeText = parsed.guaranteed ? "大保底" : "小保底"
-  const mysticText = pool === "角色" ? (parsed.mystic === undefined ? "明光未知" : `明光 ${parsed.mystic}`) : `命定 ${parsed.fate ?? 0}`
+  /** 副标题用大白话：抽多少、什么池、之前垫了几抽、上次歪没歪 */
+  const parts = [`${parsed.pulls} 抽`, `${pool}池`]
+  if (parsed.pity) parts.push(`已垫 ${parsed.pity} 抽`)
+  parts.push(parsed.guaranteed ? "上次已歪，本次必出" : "上次未歪")
+  if (pool === "角色" && parsed.mystic !== undefined) parts.push(`明光档 ${parsed.mystic}`)
+  if (pool === "武器") parts.push(`定轨 ${parsed.fate ?? 0}`)
 
   return {
     title: "抽卡概率",
-    subtitle: `${parsed.pulls} 抽 · ${pool}池 · ${pityText} · ${guaranteeText} · ${mysticText}`,
+    subtitle: parts.join(" · "),
+    head: ["概率", "至少可获得"],
     target,
     rows,
-    tip: "估算，非游戏内保证；角色按未持有计，武器按精练计",
-    dataVersion: "模型 0.9.1",
+    tip: "估算结果，非游戏内保证；角色按未拥有计算，武器按精炼计算",
+    dataVersion: "社区模型",
   }
 }

@@ -122,7 +122,7 @@ export function saveTable({ currentVersion, remainingDays, save }) {
     const gems = incentiveGems(track, pref.天数)
     incentives.push({
       key: track,
-      label: `激励·${track}（${pref.天数} 天）`,
+      label: `${track === "看播" ? "看直播打卡" : "每日开播任务"}（${pref.天数} 天）`,
       cells: columns.map(() => toPullsText(gems)),
     })
   }
@@ -140,16 +140,16 @@ export function tierBreakdown(version, days, tier) {
   const items = [
     { label: "每日委托", detail: `${version.每日} × ${span} 天`, gems: version.每日 * span },
     { label: "活动", detail: `${version.活动} × 1`, gems: version.活动 },
-    { label: "深渊", detail: `${version.深渊} × ${version.深渊期数}`, gems: version.深渊 * version.深渊期数 },
-    { label: "剧诗", detail: `${version.剧诗} × ${version.剧诗期数}`, gems: version.剧诗 * version.剧诗期数 },
-    { label: "危战", detail: `${version.危战} × 1`, gems: version.危战 },
+    { label: "深境螺旋", detail: `${version.深渊} × ${version.深渊期数}`, gems: version.深渊 * version.深渊期数 },
+    { label: "幻想真境剧诗", detail: `${version.剧诗} × ${version.剧诗期数}`, gems: version.剧诗 * version.剧诗期数 },
+    { label: "幽境危战", detail: `${version.危战} × 1`, gems: version.危战 },
     { label: "版本补偿", detail: `${version.补偿} × 1`, gems: version.补偿 },
-    { label: "前瞻", detail: `${version.前瞻} × 1`, gems: version.前瞻 },
+    { label: "前瞻直播", detail: `${version.前瞻} × 1`, gems: version.前瞻 },
   ]
   if (tier.monthCard) {
     const cardDays = Math.min(span, 90)
-    items.splice(1, 0, { label: "月卡", detail: `${version.月卡} × ${cardDays} 天`, gems: version.月卡 * cardDays })
+    items.splice(1, 0, { label: "小月卡", detail: `${version.月卡} × ${cardDays} 天`, gems: version.月卡 * cardDays })
   }
-  if (tier.battlePass) items.push({ label: "纪行", detail: `${version.纪行} × 1`, gems: version.纪行 })
+  if (tier.battlePass) items.push({ label: "大月卡（纪行）", detail: `${version.纪行} × 1`, gems: version.纪行 })
   return items
 }
