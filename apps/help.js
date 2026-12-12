@@ -4,7 +4,7 @@ import { PLUGIN_DSC, PLUGIN, PRIORITY, REG } from "../components/constants.js"
 import { renderOrFallback, TPL } from "../components/render.js"
 import { coopHelpData, coopHelpText, gachaHelpData, gachaHelpText, helpData, helpText } from "../resources/help/help-cfg.js"
 
-export class TogetherHelp extends AppBase {
+export class CompassHelp extends AppBase {
   constructor() {
     super({
       name: PLUGIN,

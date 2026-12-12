@@ -21,7 +21,7 @@ const files = await fs.promises
   .readdir(appsDir)
   .then(list => list.filter(file => file.endsWith(".js")).sort())
   .catch(err => {
-    log("error", `[Together] 读不到 apps/ 目录（${appsDir}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass] 读不到 apps/ 目录（${appsDir}）：${String(err?.message ?? err)}`)
     return []
   })
 
@@ -30,12 +30,12 @@ const loaded = await Promise.allSettled(files.map(file => import(pathToFileURL(p
 for (const [i, result] of loaded.entries()) {
   const file = files[i]
   if (result.status === "rejected") {
-    log("error", `[Together] 加载 ${file} 失败：${String(result.reason?.stack ?? result.reason)}`)
+    log("error", `[Compass] 加载 ${file} 失败：${String(result.reason?.stack ?? result.reason)}`)
     continue
   }
   const AppClass = Object.values(result.value).find(isPluginClass)
   if (!AppClass) {
-    log("warn", `[Together] ${file} 里没有导出插件类，已跳过`)
+    log("warn", `[Compass] ${file} 里没有导出插件类，已跳过`)
     continue
   }
   apps[AppClass.name] = AppClass

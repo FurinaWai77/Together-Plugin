@@ -113,7 +113,7 @@ export async function currentPool(opts = {}) {
       weapon4: Array.isArray(entry.weapon4) ? entry.weapon4.filter(Boolean) : [],
     }
   } catch (err) {
-    log("warn", `[Together][gacha] 读不到当期卡池：${String(err?.message ?? err)}`)
+    log("warn", `[Compass][gacha] 读不到当期卡池：${String(err?.message ?? err)}`)
     return null
   }
 }

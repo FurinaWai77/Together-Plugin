@@ -11,7 +11,7 @@ import { config, moduleEnabled } from "../components/config.js"
 import { readState } from "../components/state.js"
 import * as route from "../modules/route/index.js"
 
-export class TogetherRoute extends AppBase {
+export class CompassRoute extends AppBase {
   constructor() {
     super({
       name: PLUGIN,

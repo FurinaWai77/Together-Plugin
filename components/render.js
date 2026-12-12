@@ -154,12 +154,12 @@ export const templateData = (tpl, data = {}) => ({
  */
 export async function renderImage(ctx, e, tpl, data = {}) {
   if (!hasTpl(tpl)) {
-    log("error", `[Together][render] 模板不存在：${tpl}`)
+    log("error", `[Compass][render] 模板不存在：${tpl}`)
     return null
   }
   const render = e?.runtime?.render?.bind(e.runtime) ?? ctx?.renderImg?.bind(ctx)
   if (typeof render !== "function") {
-    log("error", `[Together][render] 拿不到渲染入口（${tpl}）`)
+    log("error", `[Compass][render] 拿不到渲染入口（${tpl}）`)
     return null
   }
   try {
@@ -173,7 +173,7 @@ const img = await render(PLUGIN_DIR, tpl, templateData(tpl, data), { e, retType:
     if (img === true) return true
     return asImage(img)
   } catch (err) {
-    log("error", `[Together][render] 渲染失败（${tpl}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass][render] 渲染失败（${tpl}）：${String(err?.message ?? err)}`)
     return null
   }
 }
@@ -193,7 +193,7 @@ const img = await render(PLUGIN_DIR, tpl, templateData(tpl, data), { e, retType:
  */
 export async function renderDirect(tpl, data = {}) {
   if (!hasTpl(tpl)) {
-    log("error", `[Together][render] 模板不存在：${tpl}`)
+    log("error", `[Compass][render] 模板不存在：${tpl}`)
     return null
   }
 
@@ -202,11 +202,11 @@ export async function renderDirect(tpl, data = {}) {
   try {
     puppeteer = (await import(pathToFileURL(entry).href)).default
   } catch (err) {
-    log("error", `[Together][render] 拿不到框架的 puppeteer：${String(err?.message ?? err)}`)
+    log("error", `[Compass][render] 拿不到框架的 puppeteer：${String(err?.message ?? err)}`)
     return null
   }
   if (typeof puppeteer?.screenshot !== "function") {
-    log("error", "[Together][render] 框架 puppeteer 没有 screenshot 方法")
+    log("error", "[Compass][render] 框架 puppeteer 没有 screenshot 方法")
     return null
   }
 
@@ -220,7 +220,7 @@ export async function renderDirect(tpl, data = {}) {
     const img = await puppeteer.screenshot(`${PLUGIN}/${tpl}`, full)
     return img || null
   } catch (err) {
-    log("error", `[Together][render] 直接渲染失败（${tpl}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass][render] 直接渲染失败（${tpl}）：${String(err?.message ?? err)}`)
     return null
   }
 }
@@ -250,21 +250,21 @@ export async function renderOrFallback(ctx, e, tpl, makeData, text, { via = null
   try {
     img = await renderImage(ctx, e, tpl, makeData?.() ?? {})
   } catch (err) {
-    log("error", `[Together][render] 出图失败（${tpl}），改用文本：${String(err?.message ?? err)}`)
+    log("error", `[Compass][render] 出图失败（${tpl}），改用文本：${String(err?.message ?? err)}`)
   }
   if (img && img !== true) {
     try {
       await send(ctx, [img], via)
       return true
     } catch (err) {
-      log("error", `[Together][render] 图片发送失败（${tpl}），改用文本：${String(err?.message ?? err)}`)
+      log("error", `[Compass][render] 图片发送失败（${tpl}），改用文本：${String(err?.message ?? err)}`)
     }
   }
   if (img === true) return true
   try {
     await send(ctx, text, via)
   } catch (err) {
-    log("error", `[Together][render] 文本兜底也发不出去（${tpl}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass][render] 文本兜底也发不出去（${tpl}）：${String(err?.message ?? err)}`)
   }
   return false
 }
@@ -275,12 +275,12 @@ export async function renderImageOnly(ctx, e, tpl, makeData) {
     const img = await renderImage(ctx, e, tpl, makeData())
     if (img && img !== true && await send(ctx, [img])) return true
   } catch (err) {
-    log("error", "[Together][render] 图片发送失败", err)
+    log("error", "[Compass][render] 图片发送失败", err)
   }
   try {
     await send(ctx, "图片没发出来，请稍后再试。")
   } catch (err) {
-    log("error", "[Together][render] 失败提示未送达", err)
+    log("error", "[Compass][render] 失败提示未送达", err)
   }
   return false
 }

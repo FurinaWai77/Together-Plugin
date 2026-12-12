@@ -14,7 +14,7 @@ import { PINK_FIELDS } from "./parse.js"
 
 export const GACHA_SCHEMA = 1
 
-/** 用户预设目录（测试时被 TOGETHER_DATA_DIR 改到临时目录） */
+/** 用户预设目录（测试时被 COMPASS_DATA_DIR 改到临时目录） */
 export const gachaDir = () => path.join(dataDir(), "gacha", "users")
 
 export const userFile = qq => path.join(gachaDir(), `${String(qq)}.json`)

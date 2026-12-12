@@ -24,11 +24,11 @@ check("index.js 导出 apps，且五个入口都在", () => {
   const names = Object.keys(apps).sort()
   must(names.length > 0, "apps 是空的")
   const expected = [
-    "TogetherAdmin",
-    "TogetherCoop",
-    "TogetherHelp",
-    "TogetherRoute",
-    "TogetherUpdate",
+    "CompassAdmin",
+    "CompassCoop",
+    "CompassHelp",
+    "CompassRoute",
+    "CompassUpdate",
   ]
   const missing = expected.filter(n => !names.includes(n))
   must(missing.length === 0, `apps 里缺：${missing.join("、")}（实际：${names.join("、")}）`)
@@ -41,7 +41,7 @@ check("每个 app 都是能被 new 出来的插件类（prototype 只读）", ()
     const inst = new AppClass()
     must(inst.name === PLUGIN, `${name}.name 应为 ${PLUGIN}，实际 ${inst.name}`)
     /** 更新别名单独用 UPDATE_PRIORITY，其余 app 统一 PRIORITY（见 constants.js 的注释） */
-    const want = name === "TogetherUpdate" ? UPDATE_PRIORITY : PRIORITY
+    const want = name === "CompassUpdate" ? UPDATE_PRIORITY : PRIORITY
     must(inst.priority === want, `${name}.priority 应为 ${want}，实际 ${inst.priority}`)
     must(inst.event === "message", `${name}.event 应为 message，实际 ${inst.event}`)
     must(Array.isArray(inst.rule) && inst.rule.length > 0, `${name}.rule 不能为空`)
@@ -79,12 +79,12 @@ check("命令清单里的 app 归属与真实挂载位置一致", () => {
   for (const [name, AppClass] of Object.entries(apps)) for (const rule of new AppClass().rule) where[String(rule.reg)] = name
   const wrong = []
   const expected = {
-    coop: "TogetherCoop",
-    route: "TogetherRoute",
-    gacha: "TogetherGacha",
-    help: "TogetherHelp",
-    admin: "TogetherAdmin",
-    update: "TogetherUpdate",
+    coop: "CompassCoop",
+    route: "CompassRoute",
+    gacha: "CompassGacha",
+    help: "CompassHelp",
+    admin: "CompassAdmin",
+    update: "CompassUpdate",
   }
   for (const c of COMMANDS) {
     const actual = where[String(c.reg)]
@@ -94,7 +94,7 @@ check("命令清单里的 app 归属与真实挂载位置一致", () => {
 })
 
 check("联机 app 里 #组队结束 / #组队解散 排在 #组队 之前（否则会被 #组队 吃掉）", () => {
-  const inst = new apps.TogetherCoop()
+  const inst = new apps.CompassCoop()
   const regs = inst.rule.map(r => String(r.reg))
   const idxFinish = regs.indexOf(String(REG.coopFinish))
   const idxDissolve = regs.indexOf(String(REG.coopDissolve))
@@ -233,8 +233,8 @@ check("更新别名排在 Atlas 的 ^#(.+)$ 兜底之前（priority 越小越先
   const atlasPriority = 10000
   must(UPDATE_PRIORITY < atlasPriority, `UPDATE_PRIORITY（${UPDATE_PRIORITY}）应小于 Atlas 的 ${atlasPriority}`)
   must(UPDATE_PRIORITY < PRIORITY, `更新别名（${UPDATE_PRIORITY}）应比模块命令（${PRIORITY}）更靠前`)
-  const inst = new apps.TogetherUpdate()
-  must(inst.priority === UPDATE_PRIORITY, `TogetherUpdate.priority 应为 ${UPDATE_PRIORITY}，实际 ${inst.priority}`)
+  const inst = new apps.CompassUpdate()
+  must(inst.priority === UPDATE_PRIORITY, `CompassUpdate.priority 应为 ${UPDATE_PRIORITY}，实际 ${inst.priority}`)
   /** 权限必须是 master：更新会动文件并触发重启 */
   must(inst.rule[0].permission === "master", "更新别名必须是 master 权限")
 })
@@ -263,10 +263,10 @@ check("模块命令排在所有外部插件的抢占规则之前", () => {
 
 await check("本插件目录不是 git 仓库时，更新命令给人话而不是静默", async () => {
   /**
-   * 本机 `plugins/Together-Plugin` 确实不是 git 仓库（开发目录另有 .git），
+   * 本机 `plugins/Compass-Plugin` 确实不是 git 仓库（开发目录另有 .git），
    * 所以这条在真机上会真的走到；桩里没有框架更新模块，但这里先被 `.git` 检查拦住。
    */
-  const inst = new apps.TogetherUpdate()
+  const inst = new apps.CompassUpdate()
   inst.e = { isGroup: true, group_id: "100000001", user_id: "200000002", self_id: "300000003", msg: "#联机更新", reply: () => {} }
   sent.length = 0
   const out = await inst.updateSelf()
@@ -282,7 +282,7 @@ await check("模块开关关掉后命令放行给别的插件（return false）"
   const state = readState()
   toggle(state, "100000001", "coop", true)
   writeState(state)
-  const inst = new apps.TogetherCoop()
+  const inst = new apps.CompassCoop()
   inst.e = { isGroup: true, group_id: "100000001", user_id: "200000002", self_id: "300000003", msg: "#组队 周本" }
   sent.length = 0
   const out = await inst.coopBoard()
@@ -292,7 +292,7 @@ await check("模块开关关掉后命令放行给别的插件（return false）"
 })
 
 await check("帮助 app 在渲染失败时回退成文本而不是一声不响", async () => {
-  const inst = new apps.TogetherHelp()
+  const inst = new apps.CompassHelp()
   inst.e = { isGroup: true, group_id: "100000001", user_id: "200000002", self_id: "300000003", msg: "#联机帮助", reply: () => {} }
   /** 桩里没有 renderImg / runtime.render，渲染必失败，正好验降级 */
   sent.length = 0
@@ -304,7 +304,7 @@ await check("帮助 app 在渲染失败时回退成文本而不是一声不响",
 })
 
 await check("渲染成功时只发图、且 return true（不再多发一条文本）", async () => {
-  const inst = new apps.TogetherHelp()
+  const inst = new apps.CompassHelp()
   const img = { type: "image", file: "base64://stub" }
   inst.e = {
     isGroup: true,
@@ -324,7 +324,7 @@ await check("渲染成功时只发图、且 return true（不再多发一条文�
 })
 
 await check("开关命令在私聊里会被拒绝并说明原因", async () => {
-  const inst = new apps.TogetherAdmin()
+  const inst = new apps.CompassAdmin()
   inst.e = { isGroup: false, user_id: "200000002", self_id: "300000003", msg: "#联机开关" }
   sent.length = 0
   await inst.coopSwitch()
@@ -346,7 +346,7 @@ check("定时任务的 fnc 是函数而不是方法名（框架是 await i.fnc()
    * 只有 rule 的 `fnc` 才是方法名字符串 —— 这两者写混了，真机启动时不报错，
    * 等到点第一次触发才抛 `i.fnc is not a function`，套件里必须提前钉住。
    */
-  const inst = new apps.TogetherCoop()
+  const inst = new apps.CompassCoop()
   const tasks = Array.isArray(inst.task) ? inst.task : [inst.task]
   must(tasks.length > 0, "联机 app 应挂一个定时任务")
   for (const task of tasks) {
@@ -357,7 +357,7 @@ check("定时任务的 fnc 是函数而不是方法名（框架是 await i.fnc()
 })
 
 check("定时任务的 fnc 不依赖 e（cron 拿不到事件）", () => {
-  const inst = new apps.TogetherCoop()
+  const inst = new apps.CompassCoop()
   const tasks = Array.isArray(inst.task) ? inst.task : [inst.task]
   /** 绑定后的函数不接收参数；这里只验签名，不真跑扫描 */
   for (const task of tasks) must(task.fnc.length === 0, `task.fnc 不该声明参数，实际 ${task.fnc.length} 个`)
@@ -368,7 +368,7 @@ check("高频 cron 一律 log:false，控制台不被「开始处理 / 完成」
    * 框架 `startTask()` 默认按 `mark` 级打两行（loader.js:566 / 572），
    * 每分钟跑的任务一天就是 2880 行。只允许「每天一次」的任务保留日志。
    */
-  for (const name of ["TogetherCoop"]) {
+  for (const name of ["CompassCoop"]) {
     const inst = new apps[name]()
     const tasks = Array.isArray(inst.task) ? inst.task : [inst.task]
     for (const task of tasks) {

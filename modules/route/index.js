@@ -64,7 +64,7 @@ async function reply(ctx, msg) {
     if (sendFailed(res)) throw new Error(String(res.error?.[0]?.message ?? res.error))
     return true
   } catch (err) {
-    log("error", `[Together][route] 发送失败：${String(err?.message ?? err)}`)
+    log("error", `[Compass][route] 发送失败：${String(err?.message ?? err)}`)
     return false
   }
 }

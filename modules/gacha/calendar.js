@@ -80,7 +80,7 @@ export async function loadPeriods(loader) {
   try {
     return normalizePeriods(await load())
   } catch (err) {
-    log("warn", `[Together][gacha] 读不到版本日历：${String(err?.message ?? err)}`)
+    log("warn", `[Compass][gacha] 读不到版本日历：${String(err?.message ?? err)}`)
     return []
   }
 }

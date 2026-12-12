@@ -115,7 +115,7 @@ const makeResult = () => {
 
 await check("setConfigData 能把改过的值写进配置文件并立即生效", async () => {
   const Result = makeResult()
-  const before = fs.readFileSync(process.env.TOGETHER_CONFIG, "utf8")
+  const before = fs.readFileSync(process.env.COMPASS_CONFIG, "utf8")
   const res = await support.configInfo.setConfigData(
     { "coop.capacity": 2, "coop.maxTeams": 8 },
     { Result },
@@ -126,31 +126,31 @@ await check("setConfigData 能把改过的值写进配置文件并立即生效",
   must(parsed.coop.maxTeams === 8, `coop.maxTeams 应为 8，实际 ${parsed.coop.maxTeams}`)
   /** 没提交的键不能被抹成默认值 */
   must(parsed.coop.ttlMinutes === DEFAULTS.coop.ttlMinutes, "没提交的字段应保持原值")
-  fs.writeFileSync(process.env.TOGETHER_CONFIG, before, "utf8")
+  fs.writeFileSync(process.env.COMPASS_CONFIG, before, "utf8")
   const { reloadConfig } = await import("../components/config.js")
   reloadConfig()
 })
 
 await check("setConfigData 遇到写不成 YAML 的值时拒绝保存，且文件一个字节都不动", async () => {
   const Result = makeResult()
-  const before = fs.readFileSync(process.env.TOGETHER_CONFIG, "utf8")
+  const before = fs.readFileSync(process.env.COMPASS_CONFIG, "utf8")
   /** 数值字段给个对象：渲染出来必然是错的 YAML 结构 */
   const res = await support.configInfo.setConfigData({ "coop.capacity": { 坏: "值" } }, { Result })
   must(res.type === "error", `应拒绝保存，实际 ${res.type}`)
   must(/没有被改动/.test(res.msg), `错误文案应点明文件没被改动，实际：${res.msg}`)
-  must(fs.readFileSync(process.env.TOGETHER_CONFIG, "utf8") === before, "拒绝保存时文件不该被改动")
+  must(fs.readFileSync(process.env.COMPASS_CONFIG, "utf8") === before, "拒绝保存时文件不该被改动")
 })
 
 await check("setConfigData 在配置读不出来时仍能救回，并在回执里点明", async () => {
   const Result = makeResult()
-  const before = fs.readFileSync(process.env.TOGETHER_CONFIG, "utf8")
-  fs.writeFileSync(process.env.TOGETHER_CONFIG, "coop: [坏掉的\n", "utf8")
+  const before = fs.readFileSync(process.env.COMPASS_CONFIG, "utf8")
+  fs.writeFileSync(process.env.COMPASS_CONFIG, "coop: [坏掉的\n", "utf8")
   const res = await support.configInfo.setConfigData({ "coop.capacity": 3 }, { Result })
   must(res.type === "ok", `应能救回并保存，实际 ${res.type}：${res.msg}`)
   must(/读不出来|参考默认值/.test(res.msg), `回执应点明原配置坏了，实际：${res.msg}`)
   const parsed = readCurrentConfigWithStatus().config
   must(parsed.coop.capacity === 3, `救回后应写入 3，实际 ${parsed.coop.capacity}`)
-  fs.writeFileSync(process.env.TOGETHER_CONFIG, before, "utf8")
+  fs.writeFileSync(process.env.COMPASS_CONFIG, before, "utf8")
   const { reloadConfig } = await import("../components/config.js")
   reloadConfig()
 })

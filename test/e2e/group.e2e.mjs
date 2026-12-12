@@ -27,7 +27,7 @@ export default async function ({ peer, framework }) {
     segments: [{ type: "at", data: { qq: "10000005" } }, { type: "text", data: { text: "#组队" } }],
   })
   await wait(2000)
-  assert.match(framework.logs(), /#萌新锄地指南.*Together-Plugin\(routeStarter\)/, "检查指南的处理插件")
+  assert.match(framework.logs(), /#萌新锄地指南.*Compass-Plugin\(routeStarter\)/, "检查指南的处理插件")
   const replies = peer.messages.slice(start).filter(r => String(r.group_id) === group)
   assert.equal(replies.length, 9, "九个请求各一次回复，@ 其他机器人时应静默")
 }

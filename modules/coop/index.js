@@ -208,7 +208,7 @@ export async function sweep() {
       const sent = await scanGroup(gid, { now, cfg, Bot })
       notices += sent
     } catch (err) {
-      log("error", `[Together][coop] 扫描群 ${gid} 失败：${String(err?.message ?? err)}`)
+      log("error", `[Compass][coop] 扫描群 ${gid} 失败：${String(err?.message ?? err)}`)
     }
   }
   return { groups: groups.length, notices }
@@ -219,7 +219,7 @@ async function scanGroup(gid, { now, cfg, Bot }) {
   const send = text => {
     if (!Bot?.pickGroup) return false
     Bot.pickGroup(gid).sendMsg(text).catch(err => {
-      log("error", `[Together][coop] 向群 ${gid} 发提醒失败：${String(err?.message ?? err)}`)
+      log("error", `[Compass][coop] 向群 ${gid} 发提醒失败：${String(err?.message ?? err)}`)
     })
     return true
   }

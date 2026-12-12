@@ -6,7 +6,7 @@
  */
 const LEVELS = new Set(["info", "warn", "error", "mark", "debug"])
 
-export const LOG_TAG = "[Together]"
+export const LOG_TAG = "[Compass]"
 
 export const log = (level, ...args) => {
   const name = LEVELS.has(level) ? level : "info"

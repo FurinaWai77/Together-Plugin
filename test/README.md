@@ -9,7 +9,7 @@ node test/run.mjs config guoba # 只跑文件名含这些关键词的套件
 pnpm test                      # 等价于 node test/run.mjs
 ```
 
-单套超时默认 120 秒，可用 `TOGETHER_TEST_TIMEOUT_MS` 调；超时按**失败**计并杀掉整棵进程树。
+单套超时默认 120 秒，可用 `COMPASS_TEST_TIMEOUT_MS` 调；超时按**失败**计并杀掉整棵进程树。
 
 ## 两种运行环境
 
@@ -55,7 +55,7 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 | `gacha-store.test.mjs` | 抽卡用户预设：出厂值不落盘、改过才写、坏文件与越界值自愈、同一个人并发写不丢更新、粉球图 view model 字段齐全 |
 | `smoke-imports.test.mjs` | 入口：`index.js` 导出的五个 app 能被 `new`、rule 与命令清单一一对应、`#组队结束/解散` 排在 `#组队` 之前、`#路线` 与 `#路线开关` 各走各的、更新别名排在 Atlas 兜底之前、出图成功 `return true` / 回退文本 `return false`、task 的 `fnc` 是函数 |
 | `route-query.test.mjs` | 路线：词条表 id/title 唯一、分类与刷新周期都在枚举里、别名不跨词条撞车、图片路径等于 `img/<分类>/<id>.jpg`；`normalize` 全角转半角；五级降级（标题精确 / 别名精确 / 唯一包含 / 多命中给候选 / 没找到）、不做模糊纠错、空泛词当没写词条；五个总览的文本回退；图缺时 `showBoard` 仍 `return true`、私聊抛 `ValidationError`；图都到位时逐张核对大小（没图就跳过） |
-| `update-alias.test.mjs` | 更新别名：`#更新罗盘` 只认整串（旧名 `#更新联机` 不复活）、命令名不以「更新」开头、转发串是插件目录名、优先级 -201000 排在 Atlas 兜底（10000）之前、影子事件只换 `msg` 不污染原事件、目录不是 git 仓库时抛人话而不是静默 |
+| `update-alias.test.mjs` | 更新别名：`#更新罗盘` 只认整串（旧名 `#更新联机` 不复活）、「不以更新开头」的例外只放 #更新罗盘、转发串是插件目录名、优先级 -201000 排在 Atlas 兜底（10000）之前、影子事件只换 `msg` 不污染原事件、目录不是 git 仓库时抛人话而不是静默 |
 | `at-guard.test.mjs` | 转发守卫：`@` 的是别的 bot 时五个 app 的所有可运行入口一律 `return false` 且不发送消息；`@` 本 bot、未 @ 任何人、私聊三种情况不误伤；`e.at` 为数组时也能判定 |
 | `coop-time.test.mjs` | 时间解析：三种写法、跨天跨月跨年、`02-29` 平年顺延、超 `scheduleMaxDays` 拒绝、非法输入一律报错不猜、目标里的数字与冒号不误切 |
 | `coop-state.test.mjs` | 状态机：建队与上限、一人一队、满员、上下车、队长顺延、自动解散、收车 / 解散 / 到期、提前提醒不重发、重启自愈的 30 分钟窗口 |
@@ -72,9 +72,9 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 
 它做的事：
 
-- `TOGETHER_TEST_PATHS=1` 打开环境变量闸门（`testPathsAllowed()` 只认 `1/true/yes/on`）
-- `TOGETHER_CONFIG` 指向 `test/.test-tmp/env-*/config.yaml`（从 `config/config.yaml.example` 复制）
-- `TOGETHER_DATA_DIR` 指向同一个临时目录下的 `data/`
+- `COMPASS_TEST_PATHS=1` 打开环境变量闸门（`testPathsAllowed()` 只认 `1/true/yes/on`）
+- `COMPASS_CONFIG` 指向 `test/.test-tmp/env-*/config.yaml`（从 `config/config.yaml.example` 复制）
+- `COMPASS_DATA_DIR` 指向同一个临时目录下的 `data/`
 - 设完做一次**自检**：路径没落进临时目录就直接抛，避免套件写脏仓库
 
 临时产物全部在 `test/.test-tmp/`（已 gitignore），跑完不删，出问题好翻现场。
@@ -109,7 +109,7 @@ New-Item -ItemType Junction -Path node_modules\art-template -Target "<bot根>\no
 
 ## 外部资源核对
 
-设置 TOGETHER_BOT_ROOT 指向隔离的 <bot根>，按标准布局放置 plugins/miao-plugin 与 plugins/Meta-Plugin。运行 node test/run.mjs ui-baseline。miao 按实际文件检查。Meta 1917262 与本地的字体、底图注入及练度专用组件有差异，不能直接比较两份文件是否相同。套件分别核对 base.css 与 components.css 的本地和上游 SHA-256（换行统一为 LF）。任一摘要变化都需审阅差异并检查模板，再更新对应摘要。
+设置 COMPASS_BOT_ROOT 指向隔离的 <bot根>，按标准布局放置 plugins/miao-plugin 与 plugins/Meta-Plugin。运行 node test/run.mjs ui-baseline。miao 按实际文件检查。Meta 1917262 与本地的字体、底图注入及练度专用组件有差异，不能直接比较两份文件是否相同。套件分别核对 base.css 与 components.css 的本地和上游 SHA-256（换行统一为 LF）。任一摘要变化都需审阅差异并检查模板，再更新对应摘要。
 
 ## 框架场景草案
 

@@ -13,7 +13,7 @@ import { AppBase } from "../components/base.js"
 import { PLUGIN, PLUGIN_DSC, UPDATE_PRIORITY, REG } from "../components/constants.js"
 import { forwardUpdate } from "../modules/update/index.js"
 
-export class TogetherUpdate extends AppBase {
+export class CompassUpdate extends AppBase {
   constructor() {
     super({
       name: PLUGIN,

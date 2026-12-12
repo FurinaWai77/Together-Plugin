@@ -15,7 +15,7 @@ const UNKNOWN = { name: "Yunzai-Bot", version: "未知" }
 /**
  * 框架信息：从 `botRoot()` 读 `<bot>/package.json`
  *
- * 用 `botRoot()` 而不是自己按位置推：独立 checkout 时它靠 `TOGETHER_BOT_ROOT` /
+ * 用 `botRoot()` 而不是自己按位置推：独立 checkout 时它靠 `COMPASS_BOT_ROOT` /
  * `test/.bot-root` 也能定位到真 bot，页脚才显示得出框架版本而不是「未知」。
  */
 function readHost() {

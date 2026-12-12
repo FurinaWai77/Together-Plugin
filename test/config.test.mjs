@@ -144,7 +144,7 @@ check("writeField / readField 走点分路径", () => {
 
 check("loadConfig 读的是环境变量指定的临时配置，不碰仓库里的 config.yaml", () => {
   const resolved = resolveConfigPath()
-  must(path.resolve(resolved) === path.resolve(process.env.TOGETHER_CONFIG), `resolveConfigPath() 应跟随 TOGETHER_CONFIG，实际 ${resolved}`)
+  must(path.resolve(resolved) === path.resolve(process.env.COMPASS_CONFIG), `resolveConfigPath() 应跟随 COMPASS_CONFIG，实际 ${resolved}`)
   must(!path.resolve(resolved).includes(path.join(pluginRoot, "config", "config.yaml")), "不应读到仓库里的 config/config.yaml")
   const cfg = loadConfig()
   must(cfg.coop.enabled === true, "临时配置应读到参考值")
@@ -152,7 +152,7 @@ check("loadConfig 读的是环境变量指定的临时配置，不碰仓库里�
 
 check("reloadConfig 原地改写快照（引用不变，内容更新）", () => {
   const before = config
-  const file = process.env.TOGETHER_CONFIG
+  const file = process.env.COMPASS_CONFIG
   const original = fs.readFileSync(file, "utf8")
   fs.writeFileSync(file, original.replace("capacity: 4", "capacity: 3"), "utf8")
   reloadConfig()
@@ -164,7 +164,7 @@ check("reloadConfig 原地改写快照（引用不变，内容更新）", () => 
 })
 
 check("读坏文件时 readCurrentConfigWithStatus 带回错误但仍然给出可用配置", () => {
-  const file = process.env.TOGETHER_CONFIG
+  const file = process.env.COMPASS_CONFIG
   const backup = fs.readFileSync(file, "utf8")
   fs.writeFileSync(file, "coop: [这不是映射\n", "utf8")
   const read = readCurrentConfigWithStatus()
@@ -174,10 +174,10 @@ check("读坏文件时 readCurrentConfigWithStatus 带回错误但仍然给出�
 })
 
 check("ensureConfig 不会覆盖已存在的配置", () => {
-  const dir = path.dirname(process.env.TOGETHER_CONFIG)
-  const before = fs.readFileSync(process.env.TOGETHER_CONFIG, "utf8")
+  const dir = path.dirname(process.env.COMPASS_CONFIG)
+  const before = fs.readFileSync(process.env.COMPASS_CONFIG, "utf8")
   ensureConfig()
-  must(fs.readFileSync(process.env.TOGETHER_CONFIG, "utf8") === before, "已有配置不该被 example 覆盖")
+  must(fs.readFileSync(process.env.COMPASS_CONFIG, "utf8") === before, "已有配置不该被 example 覆盖")
   must(fs.existsSync(dir), "配置目录应存在")
 })
 

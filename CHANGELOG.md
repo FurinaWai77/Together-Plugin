@@ -90,10 +90,10 @@
 更新别名 `#更新联机` 改名为 **`#联机更新`**：旧名在装了 MCSM-Plugin 的机器上会被整条吞掉。
 
 - **根因**：MCSM-Plugin 的 `apps/restart.js` 在 `accept()` 里用 `/^#(安?静)?(强制)?更新/` 做**前缀匹配**（没有 `$`），命中就 `return 'return'`；框架 `lib/plugins/loader.js` 先跑 `accept()`，拿到 `'return'` 直接结束派发，后面的插件一个都看不到。它再从消息里抠插件名（`msg.replace(/#(安?静)?(强制)?更新(日志)?/, '')`），`#更新联机` 抠出「联机」，去查 `plugins/联机/.git` 等三种拼法全不存在 → 静默 `return false`，用户看到的是「发了没反应」
-- `components/constants.js`：`updateSelf` 的 `cmd` 改为 `#联机更新`，`reg` 从 `/^#更新(?:联机|Together-Plugin|together-plugin)$/` 改为 `/^#联机更新$/`——把「更新」挪到词尾，就落不进 MCSM 的前缀
+- `components/constants.js`：`updateSelf` 的 `cmd` 改为 `#联机更新`，`reg` 从 `/^#更新(?:联机|Compass-Plugin|together-plugin)$/` 改为 `/^#联机更新$/`——把「更新」挪到词尾，就落不进 MCSM 的前缀
 - **旧名不保留兼容**：`#更新联机` 在那台机器上本来就发不出效果，留着只会让人以为命令还在
-- 转发逻辑一行未动：`modules/update/index.js` 的 `FORWARD_MSG` 仍是 `#更新Together-Plugin`（框架的 `getPlugin()` 认目录名）
-- 要强制更新本插件，直接发框架的 `#强制更新Together-Plugin`
+- 转发逻辑一行未动：`modules/update/index.js` 的 `FORWARD_MSG` 仍是 `#更新Compass-Plugin`（框架的 `getPlugin()` 认目录名）
+- 要强制更新本插件，直接发框架的 `#强制更新Compass-Plugin`
 - 套件：`update-alias` 的「三种写法」改为「只认整串 `#联机更新`、旧名不复活」，并**新增一条**「所有命令都不以 `#更新` 开头」——逐条扫 `COMMANDS`，防止以后又加回被吞的名字；`smoke-imports` 的示例串与负向断言同步
 - 文档：`功能与命令.md`（§1 命令表、§2 规则、§5 整节重写含根因）、`架构.md`、`设计文档.md`（套件表、命令表脚注）、`README.md`、`test/README.md`、`AGENTS.md` 同步
 
@@ -208,7 +208,7 @@ UI 全线换成 **Meta-Plugin 的主题**（用户指定以 `#meta帮助` 的代
 部署目录改为 `git clone` 布局，`#更新联机` 在真机上真正可用。
 
 - `#更新联机` 本身没有改动（0.3.1 的实现保留）：转发给框架 `plugins/other/update.js` 的逻辑不变
-- 真正的问题在部署侧：`<bot根>/plugins/Together-Plugin` 原来是复制进去的普通目录，没有 `.git`，框架 `getPlugin()` 查不到就静默 `return false`，表现为「发出去没反应」
+- 真正的问题在部署侧：`<bot根>/plugins/Compass-Plugin` 原来是复制进去的普通目录，没有 `.git`，框架 `getPlugin()` 查不到就静默 `return false`，表现为「发出去没反应」
 - 现已删除旧目录并 `git clone` 到同一位置，`.git` 就位，框架能识别为可更新插件
 - 运行时文件未受影响：`config/config.yaml` 与 `data/coop/*.json` 都在 `.gitignore` 里，克隆后从备份还原
 
@@ -228,9 +228,9 @@ UI 全线换成 **Meta-Plugin 的主题**（用户指定以 `#meta帮助` 的代
 
 更新简写：`#更新联机` 直接更新本插件，并保证不被别的插件的兜底规则接走。
 
-- 新增 `apps/update.js`（`TogetherUpdate`）：**只转发不实现**，git / 依赖安装 / 失败分类 / 自动重启全部复用框架 `plugins/other/update.js`
-- 新增 `modules/update/index.js`：`forwardUpdate()` 用 `Object.create(e)` 造影子事件，只把 `msg` 换成 `#更新Together-Plugin`，不改原事件
-- `#更新联机` 与 `#更新Together-Plugin` / `#更新together-plugin` 三种写法都认，且整串匹配（`#更新联机 强制` 不接，交回框架）
+- 新增 `apps/update.js`（`CompassUpdate`）：**只转发不实现**，git / 依赖安装 / 失败分类 / 自动重启全部复用框架 `plugins/other/update.js`
+- 新增 `modules/update/index.js`：`forwardUpdate()` 用 `Object.create(e)` 造影子事件，只把 `msg` 换成 `#更新Compass-Plugin`，不改原事件
+- `#更新联机` 与 `#更新Compass-Plugin` / `#更新together-plugin` 三种写法都认，且整串匹配（`#更新联机 强制` 不接，交回框架）
 - 新增 `UPDATE_PRIORITY = 3000`：排在 Atlas-Plugin 的 `^#(.+)$` 兜底（默认 10000）与三条模块命令（4000）之前，避免消息被接走却不认识
 - 本插件目录不是 git 仓库时回人话并给解法，不再像框架那样静默 `return false`
 - 新增回归 `update-alias`（9 项）：正则边界、转发串、优先级、影子事件不污染原事件、非仓库目录的报错文案
@@ -274,7 +274,7 @@ UI 全线换成 **Meta-Plugin 的主题**（用户指定以 `#meta帮助` 的代
 - 帮助图 `resources/help/help.html` 重做：830px 版心、三列命令表（`.help-title` 金色 16px / `.help-desc` 13px / `.help-who` 灰字），命令之间**不画分割线**
 - `resources/help/help-cfg.js`：`helpData()` 预切 `rows`（每行三列，末行补空单元格），模板只做两层 `{{each}}`
 - `components/bindings.js`：新增 `avatarUrlOf()`，`bindingOf()` 一并返回 `avatar`；头像 URL 只交给浏览器加载，不下载转 base64
-- `components/constants.js`：`botRoot()` 增加 `TOGETHER_BOT_ROOT` 与 `test/.bot-root` 两级兜底，供独立 checkout 找到 miao 资源
+- `components/constants.js`：`botRoot()` 增加 `COMPASS_BOT_ROOT` 与 `test/.bot-root` 两级兜底，供独立 checkout 找到 miao 资源
 - 新增回归一套 `test/ui-baseline.test.mjs`：从 miao 的 `common.css` 读出版心 600px、`.head-box .title` 36px、`.cont` 圆角与 `card-bg.png`、金色 `#d3bc8e`、`.copyright` 14px、三族字体、hydro 底图等关键值，与本插件模板比对——miao 哪天改版这里先红
 - `test/render-template.test.mjs` 按新口径重写视觉断言：查 `elem-` 类名、`{{sys.scale}}` 属性位、`cssHref` 指向、miao 类名使用情况、`scaleAttr()` 形状
 
@@ -337,7 +337,7 @@ UI 全线换成 **Meta-Plugin 的主题**（用户指定以 `#meta帮助` 的代
 
 | 项 | v5 | v6 |
 |---|---|---|
-| 插件名 | DirtSeason-Plugin（赛季已无） | **Together-Plugin** |
+| 插件名 | DirtSeason-Plugin（赛季已无） | **Compass-Plugin** |
 | 模块 | 联机 + 生日与周年 | 联机 + 生日与周年 + **群周报** |
 | 纪念册形态 | 月历 / 档案卡 / 祝福 / 贺卡 | 只留登记 + 列表 + 贺卡（用户：只要生日与周年） |
 | 周报 | — | 内存计数 + 60s 落盘；周一自动出图；高能片段临时取原文 |

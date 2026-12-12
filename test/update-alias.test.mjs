@@ -135,8 +135,8 @@ fs.writeFileSync(
 )
 
 await check("forwardUpdate 把消息换成框架认得的插件名，且不动原事件", async () => {
-  const prev = process.env.TOGETHER_BOT_ROOT
-  process.env.TOGETHER_BOT_ROOT = fakeRoot
+  const prev = process.env.COMPASS_BOT_ROOT
+  process.env.COMPASS_BOT_ROOT = fakeRoot
   try {
     globalThis.__forwarded = null
     const e = { isGroup: true, isMaster: true, group_id: "100000001", user_id: "200000002", msg: "#更新罗盘" }
@@ -147,14 +147,14 @@ await check("forwardUpdate 把消息换成框架认得的插件名，且不动�
     must(globalThis.__forwarded.groupId === "100000001", "影子事件应继承原事件的字段")
     must(e.msg === "#更新罗盘", `原事件的 msg 不该被改，实际 ${e.msg}`)
   } finally {
-    if (prev === undefined) delete process.env.TOGETHER_BOT_ROOT
-    else process.env.TOGETHER_BOT_ROOT = prev
+    if (prev === undefined) delete process.env.COMPASS_BOT_ROOT
+    else process.env.COMPASS_BOT_ROOT = prev
   }
 })
 
 await check("forwardUpdate 在目录不是 git 仓库时抛 ValidationError，不加载框架模块", async () => {
-  const prev = process.env.TOGETHER_BOT_ROOT
-  process.env.TOGETHER_BOT_ROOT = fakeRoot
+  const prev = process.env.COMPASS_BOT_ROOT
+  process.env.COMPASS_BOT_ROOT = fakeRoot
   try {
     const e = { isGroup: true, isMaster: true, msg: "#更新罗盘" }
     let err = null
@@ -165,8 +165,8 @@ await check("forwardUpdate 在目录不是 git 仓库时抛 ValidationError，�
     }
     must(err?.name === "ValidationError", `应抛 ValidationError，实际 ${err?.name ?? "没抛错"}`)
   } finally {
-    if (prev === undefined) delete process.env.TOGETHER_BOT_ROOT
-    else process.env.TOGETHER_BOT_ROOT = prev
+    if (prev === undefined) delete process.env.COMPASS_BOT_ROOT
+    else process.env.COMPASS_BOT_ROOT = prev
   }
 })
 

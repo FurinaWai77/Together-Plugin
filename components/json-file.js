@@ -79,7 +79,7 @@ export function writeJsonAtomic(file, value) {
     try {
       fs.rmSync(tmp, { force: true })
     } catch {}
-    log("error", `[Together] 写文件失败（${file}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass] 写文件失败（${file}）：${String(err?.message ?? err)}`)
     return false
   }
 }
@@ -108,7 +108,7 @@ export function readJsonSafe(file, makeEmpty, shape = null) {
     raw = fs.readFileSync(file, "utf8")
   } catch (err) {
     if (err?.code === "ENOENT") return makeEmpty()
-    log("error", `[Together] 读文件失败（${file}）：${String(err?.message ?? err)}`)
+    log("error", `[Compass] 读文件失败（${file}）：${String(err?.message ?? err)}`)
     return makeEmpty()
   }
   try {
@@ -119,7 +119,7 @@ export function readJsonSafe(file, makeEmpty, shape = null) {
     const moved = quarantine(file)
     log(
       "error",
-      `[Together] 数据文件损坏，已重建：${file}${moved ? `（原文件改名为 ${path.basename(moved)}）` : ""}：${String(err?.message ?? err)}`,
+      `[Compass] 数据文件损坏，已重建：${file}${moved ? `（原文件改名为 ${path.basename(moved)}）` : ""}：${String(err?.message ?? err)}`,
     )
     return makeEmpty()
   }

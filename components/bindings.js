@@ -162,7 +162,7 @@ export async function uidOf(qq) {
       const uid = await redis?.get(key)
       if (uid) return String(uid).trim()
     } catch (err) {
-      log("warn", `[Together][bindings] 读 UID 失败（${key}）：${String(err?.message ?? err)}`)
+      log("warn", `[Compass][bindings] 读 UID 失败（${key}）：${String(err?.message ?? err)}`)
     }
   }
 

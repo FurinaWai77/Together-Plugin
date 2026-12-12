@@ -416,7 +416,7 @@ export const MODULE_TITLES = { coop: "联机", route: "路线", gacha: "抽卡" 
 /**
  * miao 资源根目录（绝对路径）
  *
- * 三级兜底：环境变量 `TOGETHER_BOT_ROOT` → 插件根下的 `test/.bot-root` 文件
+ * 三级兜底：环境变量 `COMPASS_BOT_ROOT` → 插件根下的 `test/.bot-root` 文件
  * → 按插件自己的位置推 bot 根（`<bot>/plugins/<插件>`）→ cwd。
  * 只读引用，不复制资源（设计文档 D8）。
  *
@@ -425,7 +425,7 @@ export const MODULE_TITLES = { coop: "联机", route: "路线", gacha: "抽卡" 
  * `test/.bot-root` 是本机路径，已 gitignore，不随仓库分发。
  */
 export const botRoot = () => {
-  const explicit = String(process.env.TOGETHER_BOT_ROOT ?? "").trim()
+  const explicit = String(process.env.COMPASS_BOT_ROOT ?? "").trim()
   if (explicit) return explicit
 
   try {

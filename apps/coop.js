@@ -11,7 +11,7 @@ import { log } from "../components/logger.js"
 import { readState } from "../components/state.js"
 import * as coop from "../modules/coop/index.js"
 
-export class TogetherCoop extends AppBase {
+export class CompassCoop extends AppBase {
   constructor() {
     super({
       name: PLUGIN,
@@ -87,7 +87,7 @@ export class TogetherCoop extends AppBase {
     try {
       return await coop.sweep()
     } catch (err) {
-      log("error", `[Together][coop] 定时扫描失败：${String(err?.stack ?? err)}`)
+      log("error", `[Compass][coop] 定时扫描失败：${String(err?.stack ?? err)}`)
       return false
     }
   }

@@ -26,13 +26,13 @@ export const defSetPath = path.join(pluginRoot, "defSet", "config.yaml")
  * 而常量在模块求值时就定死了，改环境变量也来不及。
  */
 export const dataDir = () => {
-  const override = String(process.env.TOGETHER_DATA_DIR ?? "").trim()
+  const override = String(process.env.COMPASS_DATA_DIR ?? "").trim()
   return override && testPathsAllowed() ? path.resolve(override) : path.join(pluginRoot, "data")
 }
 
 /** 允许测试用环境变量换一份配置（只在 testPathsAllowed() 时才认） */
 export const resolveConfigPath = () => {
-  const override = String(process.env.TOGETHER_CONFIG ?? "").trim()
+  const override = String(process.env.COMPASS_CONFIG ?? "").trim()
   return override && testPathsAllowed() ? path.resolve(override) : configPath
 }
 
@@ -160,7 +160,7 @@ export function validate(config) {
   if (bad.length)
     log(
       "warn",
-      `[Together] 配置里有 ${bad.length} 个值不合法，已退回默认：` +
+      `[Compass] 配置里有 ${bad.length} 个值不合法，已退回默认：` +
         bad.map(b => `${b.field}=${JSON.stringify(b.value)}→${JSON.stringify(b.fallback)}`).join("、"),
     )
   return out
@@ -168,7 +168,7 @@ export function validate(config) {
 
 /** 允许测试把配置与数据指到临时目录（只在显式开闸时生效） */
 export const testPathsAllowed = () =>
-  /^(1|true|yes|on)$/i.test(String(process.env.TOGETHER_TEST_PATHS ?? "").trim())
+  /^(1|true|yes|on)$/i.test(String(process.env.COMPASS_TEST_PATHS ?? "").trim())
 
 function readYaml(file) {
   return YAML.parse(fs.readFileSync(file, "utf8")) ?? {}
@@ -185,7 +185,7 @@ export function ensureConfig() {
   if (fs.existsSync(target) || !fs.existsSync(examplePath)) return false
   fs.mkdirSync(path.dirname(target), { recursive: true })
   fs.copyFileSync(examplePath, target)
-  log("info", `[Together] 已从 config.yaml.example 生成 ${path.basename(target)}`)
+  log("info", `[Compass] 已从 config.yaml.example 生成 ${path.basename(target)}`)
   return true
 }
 
@@ -201,7 +201,7 @@ export function loadConfig() {
       source = examplePath
     }
   } catch (err) {
-    log("error", `[Together] 读取配置失败（${file}）：${String(err?.message ?? err).split("\n")[0]}`)
+    log("error", `[Compass] 读取配置失败（${file}）：${String(err?.message ?? err).split("\n")[0]}`)
     user = {}
   }
   const config = validate(user)

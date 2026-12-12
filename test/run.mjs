@@ -15,15 +15,15 @@ const here = path.dirname(process.argv[1] ?? path.join(pluginRoot, "test", "run.
 const filters = process.argv.slice(2).filter(a => !a.startsWith("--"))
 
 /**
- * 单个套件的超时（毫秒，可用 `TOGETHER_TEST_TIMEOUT_MS` 调）
+ * 单个套件的超时（毫秒，可用 `COMPASS_TEST_TIMEOUT_MS` 调）
  *
  * 为什么要有：套件会起真实子进程时，一个吊住的进程会让 `pnpm test` **永远不返回**；
  * 卡住与慢下来在输出里长得一样。超时按**失败**计（不是跳过），并杀掉整棵进程树 ——
  * Windows 上 `child.kill()` 只杀直接子进程，孙进程会变孤儿继续占着文件。
  */
-const TIMEOUT_MS = Number(process.env.TOGETHER_TEST_TIMEOUT_MS ?? 120000)
+const TIMEOUT_MS = Number(process.env.COMPASS_TEST_TIMEOUT_MS ?? 120000)
 if (!Number.isFinite(TIMEOUT_MS) || TIMEOUT_MS <= 0) {
-  console.error(`TOGETHER_TEST_TIMEOUT_MS 不是正数：${process.env.TOGETHER_TEST_TIMEOUT_MS}`)
+  console.error(`COMPASS_TEST_TIMEOUT_MS 不是正数：${process.env.COMPASS_TEST_TIMEOUT_MS}`)
   process.exit(2)
 }
 
@@ -103,7 +103,7 @@ if (skipped.length) console.error(`⏭ ${skipped.length} 个套件因缺前置�
 if (failed.length) {
   console.error(`❌ ${failed.length}/${suites.length} 个套件失败：${failed.join(", ")}`)
   if (timedOut.length)
-    console.error(`⏱ 其中超时被杀的：${timedOut.join(", ")}（上限 ${TIMEOUT_MS / 1000} 秒，可用 TOGETHER_TEST_TIMEOUT_MS 调）`)
+    console.error(`⏱ 其中超时被杀的：${timedOut.join(", ")}（上限 ${TIMEOUT_MS / 1000} 秒，可用 COMPASS_TEST_TIMEOUT_MS 调）`)
   process.exit(1)
 }
 console.log(`✅ ${passed} 个套件通过${skipped.length ? `（另 ${skipped.length} 个跳过）` : ""}`)

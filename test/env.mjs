@@ -24,9 +24,9 @@ const configFile = path.join(dir, "config.yaml")
 const example = path.join(pluginRoot, "config", "config.yaml.example")
 if (fs.existsSync(example)) fs.copyFileSync(example, configFile)
 
-process.env.TOGETHER_TEST_PATHS = "1"
-process.env.TOGETHER_CONFIG = configFile
-process.env.TOGETHER_DATA_DIR = path.join(dir, "data")
+process.env.COMPASS_TEST_PATHS = "1"
+process.env.COMPASS_CONFIG = configFile
+process.env.COMPASS_DATA_DIR = path.join(dir, "data")
 
 export const env = {
   dir,
@@ -46,7 +46,7 @@ export const env = {
 const check = (label, actual, expected) => {
   if (path.resolve(actual) !== path.resolve(expected)) throw new Error(`隔离失败：${label} 指向 ${actual}，应为 ${expected}`)
 }
-check("TOGETHER_CONFIG", process.env.TOGETHER_CONFIG, configFile)
-check("TOGETHER_DATA_DIR", process.env.TOGETHER_DATA_DIR, env.dataDir)
+check("COMPASS_CONFIG", process.env.COMPASS_CONFIG, configFile)
+check("COMPASS_DATA_DIR", process.env.COMPASS_DATA_DIR, env.dataDir)
 
 export { os, pluginRoot }

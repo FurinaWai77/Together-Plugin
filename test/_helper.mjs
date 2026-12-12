@@ -16,12 +16,12 @@ export const testRoot = path.join(pluginRoot, "test")
 /**
  * 本机 bot 根（`<bot根>` 里有 `plugins/miao-plugin`）
  *
- * 独立 checkout（不在 `<bot根>/plugins/` 下）开发时靠 `TOGETHER_BOT_ROOT` 指定；
+ * 独立 checkout（不在 `<bot根>/plugins/` 下）开发时靠 `COMPASS_BOT_ROOT` 指定；
  * 未指定时由插件推导目录，缺少外部资源时只跳过相应断言。
  * 必须在 import 插件代码**之前**写进环境变量——`components/constants.js` 求值时就会读。
  */
-export const botRootEnv = String(process.env.TOGETHER_BOT_ROOT ?? "").trim()
-if (botRootEnv) process.env.TOGETHER_BOT_ROOT = botRootEnv
+export const botRootEnv = String(process.env.COMPASS_BOT_ROOT ?? "").trim()
+if (botRootEnv) process.env.COMPASS_BOT_ROOT = botRootEnv
 
 /** 临时产物一律落这里，不碰 data/ 与 config/ */
 export const tmpRoot = path.join(testRoot, ".test-tmp")

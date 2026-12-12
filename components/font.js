@@ -41,9 +41,9 @@ export const fontUrls = () => ({
 export const fontFaceCss = () => {
   const urls = fontUrls()
   const rules = [
-    ["Together-Number", urls.fontNumber],
-    ["Together-Display", urls.fontDisplay],
-    ["Together-Body", urls.fontBody],
+    ["Compass-Number", urls.fontNumber],
+    ["Compass-Display", urls.fontDisplay],
+    ["Compass-Body", urls.fontBody],
   ]
   return rules
     .filter(([, url]) => url)

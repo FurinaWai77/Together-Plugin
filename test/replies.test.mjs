@@ -8,8 +8,8 @@ import { TPL, renderImageOnly } from "../components/render.js"
 const { check, finish } = createChecker("群聊回执")
 const sent = installFrameworkStubs()
 const { AppBase, ValidationError } = await import("../components/base.js")
-const { TogetherAdmin } = await import("../apps/admin.js")
-const { TogetherCoop } = await import("../apps/coop.js")
+const { CompassAdmin } = await import("../apps/admin.js")
+const { CompassCoop } = await import("../apps/coop.js")
 
 await check("异常只在日志里保留原文", async () => {
   const app = new AppBase()
@@ -31,7 +31,7 @@ await check("参数错误给出用法，仅记 debug", async () => {
 
 await check("帮助和群开关回执不显示框架命令或配置键", async () => {
   assert.match(helpText(), /更新本插件（仅主人）/)
-  const app = new TogetherAdmin()
+  const app = new CompassAdmin()
   app.e = makeEvent({ groupId: "200000009" })
   for (const [key, label] of [["coop", "启用联机"], ["route", "启用路线查询"], ["gacha", "启用抽卡"]]) {
     config[key].enabled = false
@@ -44,7 +44,7 @@ await check("帮助和群开关回执不显示框架命令或配置键", async (
 })
 
 await check("两人开队、加入、看板、交接及解散，每条只回复一次", async () => {
-  const app = new TogetherCoop()
+  const app = new CompassCoop()
   const a = "10000003", b = "10000004"
   async function dispatch(userId, msg) {
     const before = sent.length

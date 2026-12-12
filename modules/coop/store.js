@@ -11,7 +11,7 @@ import { readJsonSafe, withLock, writeJsonAtomic } from "../../components/json-f
 
 export const COOP_SCHEMA = 1
 
-/** 数据目录（测试时被 TOGETHER_DATA_DIR 改到临时目录） */
+/** 数据目录（测试时被 COMPASS_DATA_DIR 改到临时目录） */
 export const coopDir = () => path.join(dataDir(), "coop")
 
 export const coopFile = groupId => path.join(coopDir(), `${String(groupId)}.json`)

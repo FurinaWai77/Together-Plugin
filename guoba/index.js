@@ -153,7 +153,7 @@ export function supportGuoba() {
           notes.push("已生效")
           return Result.ok({}, `保存成功~ ${notes.join("；")}`)
         } catch (err) {
-          log("error", `[Together] 锅巴保存配置失败：${String(err?.stack ?? err)}`)
+          log("error", `[Compass] 锅巴保存配置失败：${String(err?.stack ?? err)}`)
           return Result.error(`保存失败：${err?.message ?? err}`)
         }
       },

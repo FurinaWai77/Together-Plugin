@@ -15,7 +15,7 @@ const defaultStatePath = () => path.join(dataDir(), "state.json")
 
 /** 测试用环境变量改落点（只在开闸时生效，见 test/env.mjs） */
 export const statePath = () =>
-  String(process.env.TOGETHER_STATE_FILE ?? "").trim() || defaultStatePath()
+  String(process.env.COMPASS_STATE_FILE ?? "").trim() || defaultStatePath()
 
 export const emptyState = () => ({ schema: STATE_SCHEMA, groups: {} })
 

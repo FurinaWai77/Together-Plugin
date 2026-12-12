@@ -7,7 +7,7 @@ import { readState, toggle } from "../components/state.js"
 /** 提示里要写的锅巴字段名（与 guoba/*.js 的 label 保持一致） */
 const SETTING_LABELS = { coop: "启用联机", route: "启用路线查询", gacha: "启用抽卡" }
 
-export class TogetherAdmin extends AppBase {
+export class CompassAdmin extends AppBase {
   constructor() {
     super({
       name: PLUGIN,

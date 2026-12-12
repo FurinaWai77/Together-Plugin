@@ -17,7 +17,7 @@ export class ValidationError extends Error {
  */
 const PluginBase = globalThis.plugin
 if (typeof PluginBase !== "function") {
-  throw new Error("[Together] 找不到框架的 plugin 基类：本插件要在云崽里加载，跑套件要先 import test/_helper.mjs 装桩")
+  throw new Error("[Compass] 找不到框架的 plugin 基类：本插件要在云崽里加载，跑套件要先 import test/_helper.mjs 装桩")
 }
 
 export class AppBase extends PluginBase {
@@ -70,10 +70,10 @@ export class AppBase extends PluginBase {
       return await fn()
     } catch (err) {
       if (err instanceof ValidationError) {
-        log("debug", `[Together] ${err.message}`)
+        log("debug", `[Compass] ${err.message}`)
         return this.reply(err.message)
       }
-      log("error", `[Together] ${err?.stack ?? err}`)
+      log("error", `[Compass] ${err?.stack ?? err}`)
       return this.reply("这次没处理成功，请稍后再试。如果一直这样，请告诉机器人主人。")
     }
   }

@@ -189,7 +189,7 @@ await check("UID：空 QQ 直接返回空串，不碰 redis", async () => {
 })
 
 check("stokenUidOf：从 Axiu 的绑定表里挑出原神账号，跳过星铁", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "together-stoken-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "compass-stoken-"))
   const player = path.join(dir, "gs")
   fs.mkdirSync(player)
   /** 一个 QQ 同时绑了星铁（prod_ 区）与原神（天空岛） */

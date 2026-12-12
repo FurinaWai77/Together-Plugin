@@ -178,7 +178,7 @@ check("模板用的是主题的卡片结构（head-card / body-card / foot-card�
 
 check("框架收到的插件名是实际目录名（目录未改名也能出图）", async () => {
   /**
-   * 0.11.0 的事故：代码里插件身份叫 Compass-Plugin，机器上目录还叫 Together-Plugin，
+   * 0.11.0 的事故：代码里插件身份叫 Compass-Plugin，机器上目录名与代码里的身份名不一致，
    * `e.runtime.render(PLUGIN, ...)` 会让框架去找不存在的目录，所有 HTML 图一起失效。
    * 这里用一个记录参数的桩钉住「第一个参数必须是 PLUGIN_DIR」。
    */

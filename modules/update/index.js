@@ -92,6 +92,6 @@ export async function forwardUpdate(e, { dir = pluginDir() } = {}) {
 
   const instance = new Update()
   instance.e = shadow
-  log("info", `[Together] 转发更新：${e?.msg} → ${FORWARD_MSG}`)
+  log("info", `[Compass] 转发更新：${e?.msg} → ${FORWARD_MSG}`)
   return instance.update()
 }

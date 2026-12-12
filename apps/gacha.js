@@ -10,7 +10,7 @@ import { config, moduleEnabled } from "../components/config.js"
 import { readState } from "../components/state.js"
 import * as gacha from "../modules/gacha/index.js"
 
-export class TogetherGacha extends AppBase {
+export class CompassGacha extends AppBase {
   constructor() {
     super({
       name: PLUGIN,

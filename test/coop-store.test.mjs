@@ -217,7 +217,7 @@ await check("listGroups：目录不存在时返回空数组，不抛错", async 
   same(groups.length, 0)
 })
 
-check("数据目录跟着 TOGETHER_DATA_DIR 走（套件不污染真实 data/）", () => {
+check("数据目录跟着 COMPASS_DATA_DIR 走（套件不污染真实 data/）", () => {
   must(
     path.resolve(coopDir()).startsWith(path.resolve(env.dataDir)),
     `coopDir 应在临时目录下：${coopDir()} vs ${env.dataDir}`,

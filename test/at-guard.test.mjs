@@ -74,7 +74,7 @@ await check("被 @ 的是本 bot：守卫放行，命令照常处理", async () 
    * 只验守卫本身：`RouteGather` 会出图，图档不在盘上时回同源文本，
    * 两者都算「处理了」—— 关键是**不能**返回 false。
    */
-  const RouteGather = apps.TogetherRoute
+  const RouteGather = apps.CompassRoute
   const inst = new RouteGather()
   sent.length = 0
   Object.assign(inst, { e: Object.assign(makeEvent({ msg: "#单人采集指令", selfId: SELF_ID }), { atBot: true }) })
@@ -92,13 +92,13 @@ await check("没有 @ 任何人的普通命令：守卫不误伤", async () => {
 })
 
 await check("私聊里的消息：守卫不误伤（私聊没有 at）", async () => {
-  const inst = new apps.TogetherHelp()
+  const inst = new apps.CompassHelp()
   Object.assign(inst, { e: makeEvent({ msg: "#联机帮助", isGroup: false, selfId: SELF_ID }) })
   must(inst.forOther === false, "私聊不该被判定为「发给别人」")
 })
 
 await check("`e.at` 是数组（多 at 的适配器形状）时也能判定", async () => {
-  const inst = new apps.TogetherHelp()
+  const inst = new apps.CompassHelp()
 
   Object.assign(inst, { e: Object.assign(makeEvent({ msg: "#联机帮助", selfId: SELF_ID }), { at: [OTHER_BOT] }) })
   must(inst.forOther === true, "at 数组里是别人时应判定为「发给别人」")
