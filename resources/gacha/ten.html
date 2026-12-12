@@ -6,7 +6,8 @@
   <link rel="stylesheet" type="text/css" href="{{pluginRes}}gacha/ten.css" />
 </head>
 <body>
-  <div class="container">
+  <!-- 框架优先截 #container：给它这个 id，截图边界就是 1286×670 缩放后的整块，不带下方留白 -->
+  <div class="container" id="container">
     {{if nowFive < 4}}
     <div class="info-bg info-name">{{name}}</div>
     <div class="info-bg info-count">{{info}}</div>

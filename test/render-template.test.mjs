@@ -157,6 +157,14 @@ check("模板 link 的是 theme/ 下的两份主题样式表", () => {
   }
 })
 
+check("十连页给根节点 #container（框架据它截图，按 body 会带出下方留白）", () => {
+  const html = readText(`resources/${TPL.gachaTen}.html`)
+  must(html.includes('class="container" id="container"'), "十连页根节点应为 .container#container")
+  /** clipPath 的 svg 必须是绝对定位，否则行内盒会撑出一条约 15px 的白边 */
+  const css = readText("resources/gacha/ten.css")
+  must(/svg \{[^}]*position:\s*absolute/.test(css), "ten.css 里的 svg 应绝对定位")
+})
+
 check("模板用的是主题的卡片结构（head-card / body-card / foot-card）", () => {
   for (const tpl of Object.values(TPL)) {
     if (NO_THEME.has(tpl)) continue

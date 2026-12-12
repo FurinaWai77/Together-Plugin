@@ -1,3 +1,11 @@
+/**
+ * 模拟十连：照搬 genshin 插件 `resources/html/gacha/gacha-trial.css` 的版式
+ *
+ * 只做三处适配：
+ *   1. 字体改用本仓库 `./fonts/` 下的原版字体（HYWenHei-55W + tttgbnumber）
+ *   2. 素材路径改成本目录下的 `./items/`
+ *   3. 颜色原样保留 —— 这是独立样式表，不参与 ui-baseline 的「模板不许硬编码色值」检查
+ */
 @font-face {
   font-family: 'YS';
   src: url("./fonts/HYWenHei-55W.ttf");
@@ -10,23 +18,24 @@
   font-weight: normal;
   font-style: normal;
 }
-
-/* 模拟十连：照搬 genshin 插件 `resources/html/gacha/gacha-trial.css` 的版式
- *
- * 只做三处适配：
- *   1. 字体改用主题注入的 YS / 'tttgbnumber'（不再自带 @font-face）
- *   2. 素材路径改成本目录下的 `./items/`（32 个文件复制自同一套游戏美术）
- *   3. 颜色原样保留 —— 这是独立样式表，不参与 ui-baseline 的「模板不许硬编码色值」检查
- */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   user-select: none;
 }
-/* 用 zoom 而不是 transform：transform 不改布局高度，整页截图会在下方留一条白边 */
+/* 模板末尾的 clipPath svg 是行内元素，会撑出一条行盒（约 15px 白边），绝对定位掉 */
+svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+/* 用 zoom 而不是 transform：transform 不改布局高度，整页截图会在下方留白 */
 body {
   zoom: 0.8;
+  line-height: 1;
+  background: transparent;
 }
 .container {
   width: 1286px;
