@@ -117,7 +117,7 @@ check("目录是 git 仓库时 assertUpdatable 放行", () => {
 globalThis.__PLUGIN_DIR = PLUGIN_DIR
 
 const fakeRoot = tmpDir("fake-bot")
-fs.mkdirSync(path.join(fakeRoot, "plugins", "Together-Plugin", ".git"), { recursive: true })
+fs.mkdirSync(path.join(fakeRoot, "plugins", PLUGIN_DIR, ".git"), { recursive: true })
 fs.mkdirSync(path.join(fakeRoot, "plugins", "other"), { recursive: true })
 fs.writeFileSync(
   path.join(fakeRoot, "plugins", "other", "update.js"),

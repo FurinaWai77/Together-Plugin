@@ -176,6 +176,31 @@ check("模板用的是主题的卡片结构（head-card / body-card / foot-card�
   }
   must(!readText(`resources/${TPL.help}.html`).includes("help-desc"), "帮助页不该再有 .help-desc（0.5.0 起只留命令名）")})
 
+check("框架收到的插件名是实际目录名（目录未改名也能出图）", async () => {
+  /**
+   * 0.11.0 的事故：代码里插件身份叫 Compass-Plugin，机器上目录还叫 Together-Plugin，
+   * `e.runtime.render(PLUGIN, ...)` 会让框架去找不存在的目录，所有 HTML 图一起失效。
+   * 这里用一个记录参数的桩钉住「第一个参数必须是 PLUGIN_DIR」。
+   */
+  const { renderOrFallback, TPL } = await import("../components/render.js")
+  const { PLUGIN_DIR } = await import("../components/constants.js")
+
+  let seen = null
+  const ctx = {
+    reply: async () => ({}),
+    e: {
+      runtime: {
+        render: async (plugin, tpl, data) => {
+          seen = { plugin, tpl }
+          return "base64-image"
+        },
+      },
+    },
+  }
+  await renderOrFallback(ctx, ctx.e, TPL.help, helpData, () => "text")
+  must(seen?.plugin === PLUGIN_DIR, `框架收到的插件名应为 ${PLUGIN_DIR}，实际 ${seen?.plugin}`)
+})
+
 check("模板能编译并渲染出 HTML", () => {
   for (const tpl of Object.values(TPL)) {
     const file = tplFile(tpl)

@@ -163,7 +163,12 @@ export async function renderImage(ctx, e, tpl, data = {}) {
     return null
   }
   try {
-    const img = await render(PLUGIN, tpl, templateData(tpl, data), { e, retType: "base64" })
+    /**
+ * 第一个参数是**框架要去找的目录名**（`plugins/<名字>/resources/...`），
+ * 所以必须用 `PLUGIN_DIR`，不能用插件身份名：目录还没跟着改名时，用身份名会找不到模板，
+ * 表现就是「所有 HTML 图都出不来」。
+ */
+const img = await render(PLUGIN_DIR, tpl, templateData(tpl, data), { e, retType: "base64" })
     if (!img) return null
     if (img === true) return true
     return asImage(img)
