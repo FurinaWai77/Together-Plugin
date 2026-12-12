@@ -15,6 +15,7 @@ import { COMMANDS } from "../components/constants.js"
 import { boardData } from "../modules/coop/view.js"
 import { menuData, boardData as routeBoardData } from "../modules/route/view.js"
 import { pinkData, saveData, settingsData } from "../modules/gacha/view.js"
+import { parseProbabilityMessage, probabilityBoard } from "../modules/gacha/probability.js"
 import { saveTable } from "../modules/gacha/income.js"
 import { defaultGacha } from "../modules/gacha/store.js"
 import { helpData, helpText } from "../resources/help/help-cfg.js"
@@ -78,6 +79,7 @@ const DATA = {
       "7.3",
     ),
   "gacha/settings": () => settingsData(defaultGacha().save, { version: "7.3", days: 26 }),
+  "gacha/probability": () => probabilityBoard(parseProbabilityMessage("#抽卡概率 180 2命")),
 }
 
 /**

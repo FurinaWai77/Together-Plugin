@@ -11,6 +11,7 @@ import { renderImageOnly, TPL } from "../../components/render.js"
 import { loadPeriods, pickCurrent, remainingDays } from "./calendar.js"
 import { saveTable } from "./income.js"
 import { PINK_KIND, clearPink, mergePink, parsePinkMessage } from "./parse.js"
+import { PROB_KIND, parseProbabilityMessage, probabilityBoard } from "./probability.js"
 import { DATA_VERSION, VERSIONS } from "./rules.js"
 import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
 import { defaultGacha, mutateUser, readUser } from "./store.js"
@@ -70,6 +71,23 @@ async function currentPeriod(now = Date.now()) {
     return { version: current.version, days: remainingDays(current, now) }
   }
   return { version: DATA_VERSION, days: VERSIONS[DATA_VERSION].days }
+}
+
+/** `#抽卡概率`：目标概率与分档 */
+export async function probabilityCalc(ctx, e, msg) {
+  const parsed = parseProbabilityMessage(msg)
+  if (parsed.kind === PROB_KIND.none) return false
+  /** 认领了但不合法：不回复 */
+  if (parsed.kind === PROB_KIND.invalid) return true
+
+  let board
+  try {
+    board = probabilityBoard(parsed)
+  } catch {
+    /** 参数组合被模型拒绝（越界等）：同样静默 */
+    return true
+  }
+  return renderImageOnly(ctx, e, TPL.gachaProbability, () => board)
 }
 
 /** `#攒抽`：四档 × 版本列表，外加激励两行 */

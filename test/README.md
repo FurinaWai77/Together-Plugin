@@ -48,6 +48,7 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 | `replies.test.mjs` | 参数提示、异常脱敏、群开关、两人联机流程、仅图片出口 |
 | `gacha-model.test.mjs` | 下一版的离线模型和验收样例，不向机器人注册任何规则 |
 | `gacha-parse.test.mjs` | 粉球解析：连写与空格等价、覆盖语义、`#原石1..12` 让行 genshin、清空只清点名字段、可抽数折算与余数 |
+| `gacha-probability.test.mjs` | 抽卡概率：默认值、池别专属参数、抽数与垫抽范围、非法输入、百分比与份数折算、180 抽六行、目标 2 命 10.5% |
 | `gacha-income.test.mjs` | 攒抽计算：首充 13,080 与扣减、激励两轨按档相加、四档原石与折算、当前版本按剩余天数、跨度与设置落地 |
 | `gacha-store.test.mjs` | 抽卡用户预设：出厂值不落盘、改过才写、坏文件与越界值自愈、同一个人并发写不丢更新、粉球图 view model 字段齐全 |
 | `smoke-imports.test.mjs` | 入口：`index.js` 导出的五个 app 能被 `new`、rule 与命令清单一一对应、`#组队结束/解散` 排在 `#组队` 之前、`#路线` 与 `#路线开关` 各走各的、更新别名排在 Atlas 兜底之前、出图成功 `return true` / 回退文本 `return false`、task 的 `fnc` 是函数 |

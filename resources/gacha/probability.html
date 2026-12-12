@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{title}}</title>
+  {{if miaoReady}}
+  <link rel="preload" href="{{fontBody}}" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="{{fontNumber}}" as="font" type="font/woff" crossorigin />
+  {{/if}}
+  <link rel="stylesheet" type="text/css" href="{{themeBaseCss}}" />
+  <link rel="stylesheet" type="text/css" href="{{themeComponentsCss}}" />
+  <style>
+    {{@themeFontFace}}
+    :root {
+      {{@themeArt}}
+    }
+
+    /* 概率页：目标一行 + 五档门槛 + 平均；数值右对齐 */
+    .target-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 2px 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .target-row .label {
+      flex: none;
+      width: 96px;
+      color: var(--muted);
+    }
+    .target-row .detail {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .target-row .percent {
+      flex: none;
+      min-width: 96px;
+      text-align: right;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prob-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 8px 2px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .prob-row:last-child {
+      border-bottom: none;
+    }
+    .prob-row .label {
+      flex: none;
+      width: 72px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .prob-row .detail {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prob-row .value {
+      flex: none;
+      min-width: 96px;
+      text-align: right;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="page--elem" style="zoom:{{renderScale}}">
+  <div class="page page--elem">
+    <div class="page-inner">
+      <div class="card head-card">
+        <div class="header">
+          <div class="game-name">Together-Plugin · 抽卡</div>
+          <div class="title">{{title}}</div>
+          <div class="subtitle">{{subtitle}}</div>
+        </div>
+      </div>
+
+      <div class="card body-card">
+        {{if target}}
+        <div class="target-row">
+          <span class="label">{{target.label}}</span>
+          <span class="detail">{{target.detail}}</span>
+          <span class="percent">{{target.percent}}</span>
+        </div>
+        {{/if}}
+        {{each rows row}}
+        <div class="prob-row">
+          <span class="label">{{row.label}}</span>
+          <span class="detail">{{row.detail}}</span>
+          <span class="value">{{row.value}}</span>
+        </div>
+        {{/each}}
+      </div>
+
+      <div class="page-tip">{{tip}}</div>
+
+      <div class="card foot-card">
+        <div class="copyright">Created By {{yunzaiName}} <span class="version">{{yunzaiVersion}}</span> &amp; Together-Plugin <span class="version">{{version}}</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

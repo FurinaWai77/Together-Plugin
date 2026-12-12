@@ -311,6 +311,17 @@ export const COMMANDS = [
     desc: "查看或修改攒抽设置（首充、激励两轨、列跨度）",
   },
   {
+    key: "gachaProbability",
+    module: "gacha",
+    cmd: "#抽卡概率 180 2命",
+    app: "gacha",
+    who: "所有人",
+    out: "图",
+    ready: true,
+    reg: /^#抽卡概率(?:\s+.*)?$/,
+    desc: "按抽数与保底状态算目标概率与分档",
+  },
+  {
     key: "gachaPinkClear",
     module: "gacha",
     cmd: "#清空粉球 原石",

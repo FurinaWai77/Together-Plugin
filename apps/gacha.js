@@ -20,6 +20,7 @@ export class TogetherGacha extends AppBase {
       rule: [
         /** 顺序即匹配顺序：清空与查询各有独立前缀，不会与记录规则打架 */
         { reg: REG.gachaSaveSettings, fnc: "gachaSaveSettings" },
+        { reg: REG.gachaProbability, fnc: "gachaProbability" },
         { reg: REG.gachaSave, fnc: "gachaSave" },
         { reg: REG.gachaPinkClear, fnc: "gachaPinkClear" },
         { reg: REG.gachaPinkQuery, fnc: "gachaPinkQuery" },
@@ -53,6 +54,11 @@ export class TogetherGacha extends AppBase {
   async gachaSaveSettings() {
     if (!this.enabled()) return false
     return this.safe(async () => gacha.saveSettings(this, this.e, String(this.e?.msg ?? "")))
+  }
+
+  async gachaProbability() {
+    if (!this.enabled()) return false
+    return this.safe(async () => gacha.probabilityCalc(this, this.e, String(this.e?.msg ?? "")))
   }
 
   async gachaPinkQuery() {

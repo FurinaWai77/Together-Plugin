@@ -40,6 +40,8 @@ export const TPL = {
   gachaSave: "gacha/save",
   /** 攒抽设置：摘要 + 明细 + 可修改指令 */
   gachaSettings: "gacha/settings",
+  /** 抽卡概率：目标 + 五档门槛 + 平均 */
+  gachaProbability: "gacha/probability",
 }
 
 /** 模板文件是否存在（测试与降级判断用，不触发渲染） */
