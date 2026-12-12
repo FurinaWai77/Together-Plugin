@@ -147,7 +147,7 @@ export async function ten(ctx, e, msg) {
     /** 三种池共用一个计数，主人也不豁免 */
     const remaining = remainingOf(user, config?.gacha?.simDaily)
     if (remaining <= 0) {
-      await ctx.reply("今天的十连次数用完了。")
+      await ctx.reply("今天没球了，抽抽你的")
       return true
     }
 

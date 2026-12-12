@@ -49,6 +49,10 @@ check("命令解析：缺省角色池第 2 个 UP", () => {
   same(parseTen("#十连"), { pool: "角色", target: 0 })
   same(parseTen("十连"), { pool: "角色", target: 0 })
   same(parseTen("十连武器1"), { pool: "武器", target: 0 })
+  /** 所有写法都能不带 # */
+  same(parseTen("武器十连"), { pool: "武器", target: 0 })
+  same(parseTen("常驻十连"), { pool: "常驻", target: 0 })
+  same(parseTen("十连2"), { pool: "角色", target: 1 })
   /** 武器 / 常驻 可以在「十连」两侧任意位置（照 genshin 插件） */
   same(parseTen("#武器十连"), { pool: "武器", target: 0 })
   same(parseTen("#武器池十连"), { pool: "武器", target: 0 })
