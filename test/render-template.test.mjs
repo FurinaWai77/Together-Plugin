@@ -14,7 +14,9 @@ import { TPL, commonData, hasTpl, templateData, tplFile } from "../components/re
 import { COMMANDS } from "../components/constants.js"
 import { boardData } from "../modules/coop/view.js"
 import { menuData, boardData as routeBoardData } from "../modules/route/view.js"
-import { pinkData } from "../modules/gacha/view.js"
+import { pinkData, saveData, settingsData } from "../modules/gacha/view.js"
+import { saveTable } from "../modules/gacha/income.js"
+import { defaultGacha } from "../modules/gacha/store.js"
 import { helpData, helpText } from "../resources/help/help-cfg.js"
 import { createChecker, must, pluginRoot, readText } from "./_helper.mjs"
 
@@ -70,6 +72,12 @@ const DATA = {
   "route/menu": () => menuData({ groupName: "测试群" }),
   "route/board": () => routeBoardData("limits", { groupName: "测试群" }),
   "gacha/pink": () => pinkData({ 粉球: 30, 原石: 12000, 结晶: 0, 星辉: 40, updatedAt: 1_800_000_000_000 }),
+  "gacha/save": () =>
+    saveData(
+      saveTable({ currentVersion: "7.3", remainingDays: 26, save: defaultGacha().save }),
+      "7.3",
+    ),
+  "gacha/settings": () => settingsData(defaultGacha().save, { version: "7.3", days: 26 }),
 }
 
 /**

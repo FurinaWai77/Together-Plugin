@@ -115,6 +115,8 @@ check("每条 ready 命令的正则都能匹配自己的示例串", () => {
     routeMenu: "#锄地指令",
     routeLimits: "#上限与刷新",
     routeMining: "#锄地挖矿指令",
+    gachaSave: "#攒抽",
+    gachaSaveSettings: "#攒抽设置 跨度 2",
     gachaPink: "#粉球 20 原石 15000 星辉 20",
     gachaPinkClear: "#清空粉球 原石",
     gachaPinkQuery: "#我的粉球",

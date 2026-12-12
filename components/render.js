@@ -36,6 +36,10 @@ export const TPL = {
   routeBoard: "route/board",
   /** 抽卡：粉球四项折算（0.10.0 起） */
   gachaPink: "gacha/pink",
+  /** 攒抽：四档 × 版本列表（0.10.0 起） */
+  gachaSave: "gacha/save",
+  /** 攒抽设置：摘要 + 明细 + 可修改指令 */
+  gachaSettings: "gacha/settings",
 }
 
 /** 模板文件是否存在（测试与降级判断用，不触发渲染） */

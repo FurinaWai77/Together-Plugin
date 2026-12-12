@@ -8,10 +8,14 @@
  * 直接 `return true` 静默（设计文档 §二）。
  */
 import { renderImageOnly, TPL } from "../../components/render.js"
+import { loadPeriods, pickCurrent, remainingDays } from "./calendar.js"
+import { saveTable } from "./income.js"
 import { PINK_KIND, clearPink, mergePink, parsePinkMessage } from "./parse.js"
-import { mutateUser, readUser } from "./store.js"
+import { DATA_VERSION, VERSIONS } from "./rules.js"
+import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
+import { defaultGacha, mutateUser, readUser } from "./store.js"
 import { pinkQueryText } from "./text.js"
-import { pinkData } from "./view.js"
+import { pinkData, saveData, settingsData } from "./view.js"
 
 /** 发命令的人 */
 const qqOf = e => String(e?.user_id ?? e?.sender?.user_id ?? "").trim()
@@ -52,4 +56,55 @@ export async function pink(ctx, e, msg) {
   if (!next) return true
 
   return renderImageOnly(ctx, e, TPL.gachaPink, () => pinkData(next))
+}
+
+/**
+ * 当前版本与剩余天数
+ *
+ * miao 不在场或版本不在表里时，回落到表内最后一个版本并按整版算
+ * —— 攒抽图不因为读不到日历就空白（软依赖，设计文档 D8）。
+ */
+async function currentPeriod(now = Date.now()) {
+  const current = pickCurrent(await loadPeriods(), now)
+  if (current && VERSIONS[current.version]) {
+    return { version: current.version, days: remainingDays(current, now) }
+  }
+  return { version: DATA_VERSION, days: VERSIONS[DATA_VERSION].days }
+}
+
+/** `#攒抽`：四档 × 版本列表，外加激励两行 */
+export async function save(ctx, e) {
+  const qq = qqOf(e)
+  const data = qq ? readUser(qq) : defaultGacha()
+  const current = await currentPeriod()
+  const table = saveTable({ currentVersion: current.version, remainingDays: current.days, save: data.save })
+  return renderImageOnly(ctx, e, TPL.gachaSave, () => saveData(table, current.version))
+}
+
+/** `#攒抽设置`：无参数看明细，带参数改设置 */
+export async function saveSettings(ctx, e, msg) {
+  const parsed = parseSettingsMessage(msg)
+  if (parsed.kind === SETTING_KIND.none) return false
+  /** 认领了但不合法：不回复 */
+  if (parsed.kind === SETTING_KIND.invalid) return true
+
+  const qq = qqOf(e)
+  const current = await currentPeriod()
+
+  if (parsed.kind === SETTING_KIND.show) {
+    const data = qq ? readUser(qq) : defaultGacha()
+    return renderImageOnly(ctx, e, TPL.gachaSettings, () => settingsData(data.save, current))
+  }
+
+  if (!qq) return true
+  const next = await mutateUser(qq, async data => {
+    data.save = applySettings(data.save, parsed.patch)
+    return data.save
+  })
+  if (!next) return true
+
+  /** 改完回一行文本，不再出图（明细图留给无参数的查看） */
+  const lines = settingsSummary(next).map(item => `${item.label}：${item.value}`)
+  await ctx.reply(["已记下。", ...lines].join("\n"))
+  return true
 }

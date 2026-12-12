@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{title}}</title>
+  {{if miaoReady}}
+  <link rel="preload" href="{{fontBody}}" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="{{fontNumber}}" as="font" type="font/woff" crossorigin />
+  {{/if}}
+  <link rel="stylesheet" type="text/css" href="{{themeBaseCss}}" />
+  <link rel="stylesheet" type="text/css" href="{{themeComponentsCss}}" />
+  <style>
+    {{@themeFontFace}}
+    :root {
+      {{@themeArt}}
+    }
+
+    /* 攒抽表：版本做列、档位做行；数值右对齐、小数点对齐 */
+    .save-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    .save-table th,
+    .save-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .save-table th {
+      color: var(--gold);
+      font-weight: 400;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .save-table th:first-child,
+    .save-table td:first-child {
+      text-align: left;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .save-table td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .save-table tr:last-child td {
+      border-bottom: none;
+    }
+    /* 激励两行与四档分开，提示它们不计入合计 */
+    .save-table tr.incentive td {
+      color: var(--muted);
+    }
+    .save-table tr.incentive:first-of-type td {
+      border-top: 1px solid var(--line-soft);
+    }
+  </style>
+</head>
+<body class="page--elem" style="zoom:{{renderScale}}">
+  <div class="page page--elem">
+    <div class="page-inner">
+      <div class="card head-card">
+        <div class="header">
+          <div class="game-name">Together-Plugin · 抽卡</div>
+          <div class="title">{{title}}</div>
+          <div class="subtitle">数据版本 {{dataVersion}} · 单位：抽</div>
+        </div>
+      </div>
+
+      <div class="card body-card">
+        <table class="save-table">
+          <thead>
+            <tr>
+              <th>档位</th>
+              {{each columns column}}
+              <th>{{column.label}}</th>
+              {{/each}}
+            </tr>
+          </thead>
+          <tbody>
+            {{each rows row}}
+            <tr>
+              <td>{{row.label}}</td>
+              {{each row.cells cell}}
+              <td class="num">{{cell}}</td>
+              {{/each}}
+            </tr>
+            {{/each}}
+            {{each incentives row}}
+            <tr class="incentive">
+              <td>{{row.label}}</td>
+              {{each row.cells cell}}
+              <td class="num">{{cell}}</td>
+              {{/each}}
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="page-tip">{{tip}}</div>
+
+      <div class="card foot-card">
+        <div class="copyright">Created By {{yunzaiName}} <span class="version">{{yunzaiVersion}}</span> &amp; Together-Plugin <span class="version">{{version}}</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

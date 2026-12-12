@@ -42,7 +42,7 @@ const GROUPS = [
 const HELP_ORDER = {
   coop: ["coopBoard", "coopJoin", "coopLeave", "coopFinish", "coopDissolve", "coopSwitch"],
   route: ["routeMenu", "routeSwitch"],
-  gacha: ["gachaPink", "gachaPinkClear", "gachaPinkQuery", "gachaSwitch"],
+  gacha: ["gachaSave", "gachaSaveSettings", "gachaPink", "gachaPinkClear", "gachaPinkQuery", "gachaSwitch"],
   meta: ["helpSelf", "updateSelf"],
 }
 
@@ -62,6 +62,8 @@ const HELP_DESC = {
   coopSwitch: "切换本群联机模块开关",
   routeMenu: "路线查询的总菜单",
   routeSwitch: "切换本群路线查询开关",
+  gachaSave: "各版本能攒多少抽：四档对照",
+  gachaSaveSettings: "查看或修改攒抽设置",
   gachaPink: "记录粉球四项，按当前数量出图",
   gachaPinkClear: "清空点名的字段，其余保留",
   gachaPinkQuery: "查看已记录的粉球四项与当前可抽",
