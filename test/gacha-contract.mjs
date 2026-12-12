@@ -3,12 +3,13 @@ import { ten } from "../modules/gacha/model.js"
 
 export function classify(msg, enabled) {
   if (!enabled) return false
-  if (/^#十连\s*(角色|武器)\s*[12]?$/.test(msg)) return "ten"
-  if (/^#抽奖/.test(msg)) return false
-  if (/^#+(?:10|[武器池常驻]*[一二三四五六七八九]?[十百]+|抽|单)[连抽卡奖][123武器池常驻]*$/.test(msg) ||
-      /^#+定轨$|^#定轨.*$/.test(msg)) return "usage"
-  const query = msg.match(/^#(攒抽|抽卡概率)\s*(.*)$/)
-  return query ? query[2] ? query[1] : "usage" : false
+  if (/^#十连(?:角色|武器)?[12]?$/.test(msg)) return "ten"
+  if (/^#攒抽设置(?:\s+.*)?$/.test(msg)) return "攒抽设置"
+  if (/^#攒抽(?:\s+.*)?$/.test(msg)) return "攒抽"
+  // 缺参数的概率查询已命中，按设计静默处理。
+  if (/^#抽卡概率\s*$/.test(msg)) return true
+  if (/^#抽卡概率\s+\S/.test(msg)) return "抽卡概率"
+  return false
 }
 
 const pending = new Set()
