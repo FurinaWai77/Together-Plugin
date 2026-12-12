@@ -2,7 +2,7 @@
 import { AppBase } from "../components/base.js"
 import { PLUGIN_DSC, PLUGIN, PRIORITY, REG } from "../components/constants.js"
 import { renderOrFallback, TPL } from "../components/render.js"
-import { gachaHelpData, gachaHelpText, helpData, helpText } from "../resources/help/help-cfg.js"
+import { coopHelpData, coopHelpText, gachaHelpData, gachaHelpText, helpData, helpText } from "../resources/help/help-cfg.js"
 
 export class TogetherHelp extends AppBase {
   constructor() {
@@ -12,10 +12,16 @@ export class TogetherHelp extends AppBase {
       event: "message",
       priority: PRIORITY,
       rule: [
+        { reg: REG.coopHelp, fnc: "coopHelp" },
         { reg: REG.gachaHelp, fnc: "gachaHelp" },
         { reg: REG.helpSelf, fnc: "helpSelf" },
       ],
     })
+  }
+
+  /** `#联机帮助`：联机模块的全部指令一页 */
+  async coopHelp() {
+    return this.safe(() => renderOrFallback(this, this.e, TPL.help, coopHelpData, coopHelpText()))
   }
 
   /** `#抽卡帮助`：抽卡模块的全部指令一页 */

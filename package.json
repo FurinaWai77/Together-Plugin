@@ -1,7 +1,7 @@
 {
-  "name": "together-plugin",
-  "version": "0.10.0",
-  "description": "联机 · 路线",
+  "name": "compass-plugin",
+  "version": "0.11.0",
+  "description": "罗盘 · 联机 / 路线 / 抽卡",
   "type": "module",
   "main": "index.js",
   "private": true,
@@ -9,5 +9,3 @@
     "test": "node test/run.mjs"
   }
 }
-
-

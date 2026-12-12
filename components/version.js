@@ -34,6 +34,6 @@ export const host = readHost()
 export const yunzaiName = host.name
 export const yunzaiVersion = host.version
 
-/** 页脚：`Created By TRSS-Yunzai 3.1.3 & Together-Plugin 0.1.0` */
+/** 页脚：`Created By TRSS-Yunzai 3.1.3 & 罗盘 0.1.0` */
 export const versionFooter = (name = pluginName) =>
   `Created By ${yunzaiName} ${yunzaiVersion} & ${name} ${pluginVersion}`

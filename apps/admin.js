@@ -1,4 +1,4 @@
-/** `#组队开关` / `#路线开关` —— 群级模块开关（master） */
+/** `#联机开关` / `#路线开关` / `#抽卡开关` —— 群级模块开关（master） */
 import { AppBase } from "../components/base.js"
 import { PLUGIN_DSC, PLUGIN, PRIORITY, REG, MODULE_TITLES, MODULES } from "../components/constants.js"
 import { config, moduleEnabled } from "../components/config.js"

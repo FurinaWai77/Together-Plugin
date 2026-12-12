@@ -1,5 +1,5 @@
 /**
- * `#联机更新` —— 本插件更新的简写（master）
+ * `#更新罗盘` —— 本插件更新的简写（master）
  *
  * 只做转发，不实现更新逻辑：真正的 git / 依赖 / 重启都在框架的
  * `plugins/other/update.js` 里（见 `modules/update/index.js` 与设计文档 §6）。

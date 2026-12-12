@@ -1,7 +1,7 @@
 /**
  * 十连状态：**Redis 优先**（与原插件一致）
  *
- * - key：`Yz:Together:gacha:<groupId>:<qq>`，14 天过期（与原插件同款 TTL）
+ * - key：`Yz:Compass:gacha:<groupId>:<qq>`，14 天过期（与原插件同款 TTL）
  * - 值：`{ day, count, state: { 角色?: {...}, 武器?: {...}, 常驻?: {...} } }`
  * - `day` 不等于今天（04:00 换日）时，读出来就把 `count` 归零，保底状态保留
  *
@@ -15,7 +15,7 @@ import { readJsonSafe, withLock, writeJsonAtomic } from "../../components/json-f
 export const SIM_SCHEMA = 1
 
 /** Redis key 前缀与过期时间（照原插件 14 天） */
-export const SIM_PREFIX = "Yz:Together:gacha"
+export const SIM_PREFIX = "Yz:Compass:gacha"
 export const SIM_TTL_SECONDS = 14 * 24 * 3600
 
 export const tenKey = (gid, qq) => `${SIM_PREFIX}:${String(gid)}:${String(qq)}`

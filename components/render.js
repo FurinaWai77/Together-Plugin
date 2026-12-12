@@ -16,7 +16,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
-import { DEFAULT_ELEM, PLUGIN, botRoot, pluginRoot, miaoResDir } from "./constants.js"
+import { DEFAULT_ELEM, PLUGIN, PLUGIN_DIR, botRoot, pluginRoot, miaoResDir } from "./constants.js"
 import { fontUrls, themeFontFaceCss } from "./font.js"
 import { log } from "./logger.js"
 import { pluginVersion, yunzaiName, yunzaiVersion } from "./version.js"
@@ -209,7 +209,7 @@ export async function renderDirect(tpl, data = {}) {
     const full = templateData(tpl, {
       ...data,
       /** 框架的 `dealTpl()` 靠这个找模板文件，相对 bot 根 */
-      tplFile: `./plugins/${PLUGIN}/resources/${tpl}.html`,
+      tplFile: `./plugins/${PLUGIN_DIR}/resources/${tpl}.html`,
       saveId: data.saveId ?? `${tplKey(tpl)}-${Date.now()}`,
     })
     const img = await puppeteer.screenshot(`${PLUGIN}/${tpl}`, full)

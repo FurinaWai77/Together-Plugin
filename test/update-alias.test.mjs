@@ -1,11 +1,11 @@
 /**
- * 更新别名：`#联机更新` 只做转发，不实现更新
+ * 更新别名：`#更新罗盘` 只做转发，不实现更新
  *
  * 这一套的重点不是「能更新」，而是**别把别人的命令吃掉**：
  * Atlas-Plugin 有一条 `^#(.+)$` 兜底规则，框架 `plugins/other/update.js` 的
  * `^#(安?静)?(强制)?更新` 也会命中 `#更新…` 这类消息但认不出插件名、静默放行。
  *
- * 0.6.1 起命令名从 `#更新联机` 改成 `#联机更新`：MCSM-Plugin 的 `apps/restart.js`
+ * 0.6.1 起命令名从 `#更新联机` 改成 `#联机更新`；0.11.0 起改成 `#更新罗盘`
  * 用 `^#(安?静)?(强制)?更新` 做 accept 前缀拦截，命中就 `return 'return'`，
  * 以「更新」开头的命令在装了它的机器上会被整条吞掉。这里也钉住这一点。
  *
@@ -27,26 +27,26 @@ const load = rel => import(pathToFileURL(path.join(pluginRoot, rel)).href)
 
 const update = await load("modules/update/index.js")
 const constants = await load("components/constants.js")
-const { COMMANDS, PLUGIN, UPDATE_PRIORITY } = constants
+const { COMMANDS, PLUGIN, PLUGIN_DIR, UPDATE_PRIORITY } = constants
 
 const cmd = COMMANDS.find(c => c.key === "updateSelf")
 
-check("命令清单里有 #联机更新，且标为 ready、master、挂在 update app 上", () => {
+check("命令清单里有 #更新罗盘，且标为 ready、master、挂在 update app 上", () => {
   must(cmd, "COMMANDS 里没有 updateSelf")
   must(cmd.ready === true, "updateSelf 应标记为 ready")
   must(cmd.who === "master", `updateSelf 的 who 应是 master，实际 ${cmd.who}`)
   must(cmd.app === "update", `updateSelf 应挂在 update app 上，实际 ${cmd.app}`)
 })
 
-check("只认整串 #联机更新，旧名与尾巴一律不接", () => {
-  must(cmd.reg.test("#联机更新"), "应匹配「#联机更新」")
+check("只认整串 #更新罗盘，旧名与尾巴一律不接", () => {
+  must(cmd.reg.test("#更新罗盘"), "应匹配「#更新罗盘」")
   /** 尾随内容不接：接了我们也不知道框架该怎么处理，反而挡掉了框架自己的 #强制更新 */
-  for (const msg of ["#联机更新 强制", "#联机更新多余", "#联机", "#更新联机", "#更新Together-Plugin"]) {
+  for (const msg of ["#更新罗盘 强制", "#更新罗盘多余", "#联机", "#更新联机", "#联机更新", "#更新Compass-Plugin"]) {
     must(!cmd.reg.test(msg), `不该匹配「${msg}」`)
   }
 })
 
-check("命令名不以「更新」开头（否则会被 MCSM-Plugin 的 accept 前缀吞掉）", () => {
+check("命令名不以「更新」开头（#更新罗盘 是用户 2026-12-13 定的显式例外）", () => {
   /**
    * MCSM-Plugin `apps/restart.js` 的 `accept()`：
    *   if (/^#(安?静)?(强制)?更新/.test(e.msg)) { ... return 'return' }
@@ -54,16 +54,22 @@ check("命令名不以「更新」开头（否则会被 MCSM-Plugin 的 accept �
    * 所以本插件的命令名必须避开这个前缀。
    */
   const mcsmPrefix = /^#(安?静)?(强制)?更新/
-  must(!mcsmPrefix.test(cmd.cmd), `命令名「${cmd.cmd}」会被 MCSM-Plugin 的 accept 前缀吞掉`)
+  /**
+   * 显式例外（用户 2026-12-13 定）：本条命令就叫 `#更新罗盘`。
+   * 装了 MCSM-Plugin 的机器上它会先被 accept 接走；那时要改回 `#罗盘更新`。
+   */
+  const EXEMPT = new Set(["updateSelf"])
   for (const other of COMMANDS) {
+    if (EXEMPT.has(other.key)) continue
     must(!mcsmPrefix.test(other.cmd), `命令「${other.cmd}」以「#更新」开头，会被 MCSM-Plugin 吞掉`)
   }
+  must(EXEMPT.has(cmd.key), "例外只允许 updateSelf")
 })
 
 check("转发给框架的命令串是插件目录名（框架的 getPlugin 才认得出）", () => {
-  must(update.FORWARD_MSG === `#更新${PLUGIN}`, `转发命令应为 #更新${PLUGIN}，实际 ${update.FORWARD_MSG}`)
+  must(update.FORWARD_MSG === `#更新${PLUGIN_DIR}`, `转发命令应为 #更新${PLUGIN_DIR}（目录名），实际 ${update.FORWARD_MSG}`)
   /** 框架的 getPlugin 只认 <名> / <名>-Plugin / <名>-plugin，我们的目录名要能直接对上 */
-  must(update.FORWARD_MSG.endsWith(PLUGIN), "转发命令里的插件名应与目录名一致")
+  must(update.FORWARD_MSG.endsWith(PLUGIN_DIR), "转发命令里的插件名应与目录名一致")
 })
 
 check("优先级排在 Atlas 兜底与模块命令之前", () => {
@@ -75,7 +81,7 @@ check("优先级排在 Atlas 兜底与模块命令之前", () => {
 })
 
 check("插件目录路径与框架更新模块路径都从 bot 根算起", () => {
-  must(update.pluginDir().endsWith(path.join("plugins", PLUGIN)), `pluginDir 应以 plugins/${PLUGIN} 结尾，实际 ${update.pluginDir()}`)
+  must(update.pluginDir().endsWith(path.join("plugins", PLUGIN_DIR)), `pluginDir 应以 plugins/${PLUGIN_DIR} 结尾，实际 ${update.pluginDir()}`)
   must(update.frameworkUpdatePath().endsWith(path.join("plugins", "other", "update.js")), `frameworkUpdatePath 不对：${update.frameworkUpdatePath()}`)
 })
 
@@ -104,10 +110,12 @@ check("目录是 git 仓库时 assertUpdatable 放行", () => {
 /**
  * 转发链路的端到端验证
  *
- * 造一个假 bot 根：`plugins/Together-Plugin/.git`（骗过仓库检查）+ `plugins/other/update.js`
+ * 造一个假 bot 根：`plugins/<实际目录名>/.git`（骗过仓库检查）+ `plugins/other/update.js`
  * （照框架的类形状写一个会记录 `this.e.msg` 的替身），然后跑真正的 `forwardUpdate`。
  * 验的是「影子事件有没有把消息换对、有没有污染原事件、有没有把返回值透传」。
  */
+globalThis.__PLUGIN_DIR = PLUGIN_DIR
+
 const fakeRoot = tmpDir("fake-bot")
 fs.mkdirSync(path.join(fakeRoot, "plugins", "Together-Plugin", ".git"), { recursive: true })
 fs.mkdirSync(path.join(fakeRoot, "plugins", "other"), { recursive: true })
@@ -119,7 +127,7 @@ fs.writeFileSync(
   }
   async update() {
     globalThis.__forwarded = { msg: this.e.msg, isMaster: this.e.isMaster, groupId: this.e.group_id }
-    return this.e.msg === "#更新Together-Plugin" ? true : false
+    return this.e.msg === "#更新" + globalThis.__PLUGIN_DIR ? true : false
   }
 }
 `,
@@ -131,13 +139,13 @@ await check("forwardUpdate 把消息换成框架认得的插件名，且不动�
   process.env.TOGETHER_BOT_ROOT = fakeRoot
   try {
     globalThis.__forwarded = null
-    const e = { isGroup: true, isMaster: true, group_id: "100000001", user_id: "200000002", msg: "#联机更新" }
+    const e = { isGroup: true, isMaster: true, group_id: "100000001", user_id: "200000002", msg: "#更新罗盘" }
     const out = await update.forwardUpdate(e)
     must(out === true, `框架的 update() 应被调用并返回 true，实际 ${out}`)
     must(globalThis.__forwarded, "框架的 update() 没有被调用")
     must(globalThis.__forwarded.msg === update.FORWARD_MSG, `影子事件的 msg 应为 ${update.FORWARD_MSG}，实际 ${globalThis.__forwarded.msg}`)
     must(globalThis.__forwarded.groupId === "100000001", "影子事件应继承原事件的字段")
-    must(e.msg === "#联机更新", `原事件的 msg 不该被改，实际 ${e.msg}`)
+    must(e.msg === "#更新罗盘", `原事件的 msg 不该被改，实际 ${e.msg}`)
   } finally {
     if (prev === undefined) delete process.env.TOGETHER_BOT_ROOT
     else process.env.TOGETHER_BOT_ROOT = prev
@@ -148,7 +156,7 @@ await check("forwardUpdate 在目录不是 git 仓库时抛 ValidationError，�
   const prev = process.env.TOGETHER_BOT_ROOT
   process.env.TOGETHER_BOT_ROOT = fakeRoot
   try {
-    const e = { isGroup: true, isMaster: true, msg: "#联机更新" }
+    const e = { isGroup: true, isMaster: true, msg: "#更新罗盘" }
     let err = null
     try {
       await update.forwardUpdate(e, { dir: tmpDir("still-no-git") })

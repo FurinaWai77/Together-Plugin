@@ -6,7 +6,7 @@
  *   - 缺省角色池第 1 个 UP，写 `2` 才抽第二个
  *   - 状态按池隔离：角色共享明光与大小保底，武器单独定轨
  *   - 换期 / 换目标时命定归零（由模型 `selectBanner` 保证，这里只验状态落盘）
- *   - 次数按群、按天，04:00 换日；0 = 不限，没有主人豁免；key 为 `Yz:Together:gacha:<gid>:<qq>`
+ *   - 次数按群、按天，04:00 换日；0 = 不限，没有主人豁免；key 为 `Yz:Compass:gacha:<gid>:<qq>`
  *   - 出图失败不扣次（由 `index.js` 保证，套件只钉存储语义）
  */
 import "./env.mjs"
@@ -194,7 +194,7 @@ await check("存储：Redis 优先，key 带群与人是 14 天 TTL", async () =
     must(calls.length === 1, `应写一次 Redis，实际 ${calls.length}`)
     must(calls[0].key === tenKey(GID, QQ), `key 不对：${calls[0].key}`)
     must(calls[0].ttl === SIM_TTL_SECONDS, `TTL 应为 ${SIM_TTL_SECONDS}，实际 ${calls[0].ttl}`)
-    must(tenKey("1", "2") === "Yz:Together:gacha:1:2", "key 形态不对")
+    must(tenKey("1", "2") === "Yz:Compass:gacha:1:2", "key 形态不对")
 
     const saved = await readTenState(GID, QQ)
     must(saved.count === 1, "次数应写入")

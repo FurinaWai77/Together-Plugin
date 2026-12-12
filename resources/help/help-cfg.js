@@ -13,8 +13,8 @@ import { COMMANDS } from "../../components/constants.js"
 
 /** 帮助页标题与副标题（照 Meta 的 helpCfg 结构） */
 export const helpCfg = {
-  title: "联机帮助",
-  subTitle: "Together-Plugin · 全部指令一页",
+  title: "罗盘帮助",
+  subTitle: "Compass-Plugin · 各模块入口",
 }
 
 /** 帮助图分三组：两个业务模块 + 帮助与运维 */
@@ -40,7 +40,8 @@ const GROUPS = [
  * 没在这张表里登记的 key 会按 `COMMANDS` 的原顺序排在末尾（新增命令不会凭空消失）。
  */
 const HELP_ORDER = {
-  coop: ["coopBoard", "coopJoin", "coopLeave", "coopFinish", "coopDissolve", "coopSwitch"],
+  /** 总帮助只列「模块帮助 + 模块开关」，具体命令在各自的子帮助页 */
+  coop: ["coopHelp", "coopSwitch"],
   route: ["routeMenu", "routeSwitch"],
   gacha: ["gachaHelp", "gachaSwitch"],
   meta: ["helpSelf", "updateSelf"],
@@ -62,6 +63,7 @@ const HELP_DESC = {
   coopSwitch: "切换本群联机模块开关",
   routeMenu: "路线查询的总菜单",
   routeSwitch: "切换本群路线查询开关",
+  coopHelp: "查看联机模块的全部指令",
   gachaHelp: "查看抽卡模块的全部指令",
   gachaSave: "各版本能攒多少抽",
   gachaSaveSettings: "查看或修改攒抽设置",
@@ -83,6 +85,28 @@ const HELP_DESC = {
  * `help: false` 的命令（如 `#路线 <词条>`）不进帮助页：它们是发出去给二级内容的入口，
  * 占着总表只会把真正要人记的命令挤下去。
  */
+/** 联机子帮助页的组内顺序：按「发起 → 加入 → 退出 → 收尾 → 运维」排 */
+const COOP_HELP_ORDER = ["coopBoard", "coopJoin", "coopLeave", "coopFinish", "coopDissolve", "coopSwitch"]
+
+/**
+ * 联机模块的子帮助页
+ *
+ * 与抽卡子帮助同一形状：只列本模块的 ready 命令（不含子帮助自身）。
+ */
+export function coopHelpData() {
+  const list = COMMANDS.filter(c => c.ready && c.module === "coop" && c.key !== "coopHelp")
+    .sort((a, b) => {
+      const ai = COOP_HELP_ORDER.indexOf(a.key)
+      const bi = COOP_HELP_ORDER.indexOf(b.key)
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
+    })
+    .map(c => ({ title: c.cmd, desc: HELP_DESC[c.key] || c.desc }))
+  return {
+    helpCfg: { title: "联机帮助", subTitle: "Compass-Plugin · 联机指令" },
+    helpGroup: [{ group: "联机", list }],
+  }
+}
+
 /** 抽卡子帮助页的组内顺序：按「记录 → 计算 → 模拟 → 运维」排 */
 const GACHA_HELP_ORDER = [
   "gachaPink",
@@ -93,7 +117,6 @@ const GACHA_HELP_ORDER = [
   "gachaProbability",
   "gachaTen",
   "gachaSwitch",
-  "gachaHelp",
 ]
 
 /**
@@ -103,7 +126,8 @@ const GACHA_HELP_ORDER = [
  * 这一页就是「能涵盖全部抽卡指令的最少数量」。
  */
 export function gachaHelpData() {
-  const list = COMMANDS.filter(c => c.ready && c.module === "gacha")
+  /** 子帮助页不列自己（用户 2026-12-13 定） */
+  const list = COMMANDS.filter(c => c.ready && c.module === "gacha" && c.key !== "gachaHelp")
     .sort((a, b) => {
       const ai = GACHA_HELP_ORDER.indexOf(a.key)
       const bi = GACHA_HELP_ORDER.indexOf(b.key)
@@ -111,7 +135,7 @@ export function gachaHelpData() {
     })
     .map(c => ({ title: c.cmd, desc: HELP_DESC[c.key] || c.desc }))
   return {
-    helpCfg: { title: "抽卡帮助", subTitle: "Together-Plugin · 抽卡指令" },
+    helpCfg: { title: "抽卡帮助", subTitle: "Compass-Plugin · 抽卡指令" },
     helpGroup: [{ group: "抽卡", list }],
   }
 }
@@ -145,6 +169,17 @@ function orderOf(module, key) {
 /** 抽卡子帮助的纯文本回退 */
 export function gachaHelpText() {
   const data = gachaHelpData()
+  const lines = [data.helpCfg.title]
+  for (const g of data.helpGroup) {
+    lines.push("", `【${g.group}】`)
+    for (const item of g.list) lines.push(`· ${item.title}　${item.desc}`)
+  }
+  return lines.join("\n")
+}
+
+/** 联机子帮助的纯文本回退 */
+export function coopHelpText() {
+  const data = coopHelpData()
   const lines = [data.helpCfg.title]
   for (const g of data.helpGroup) {
     lines.push("", `【${g.group}】`)

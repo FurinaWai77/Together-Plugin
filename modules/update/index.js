@@ -1,5 +1,5 @@
 /**
- * 更新转发：把 `#联机更新` 换成框架认识的插件名，再交给框架自己跑
+ * 更新转发：把 `#更新罗盘` 换成框架认识的插件名，再交给框架自己跑
  *
  * **本模块不实现更新**（设计文档 §6）：git、依赖安装、失败分类、自动重启
  * 全部由 `plugins/other/update.js` 负责，这里只做两件事：
@@ -14,7 +14,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
-import { PLUGIN, botRoot } from "../../components/constants.js"
+import { PLUGIN, PLUGIN_DIR, botRoot } from "../../components/constants.js"
 import { ValidationError } from "../../components/base.js"
 import { log } from "../../components/logger.js"
 
@@ -22,13 +22,13 @@ import { log } from "../../components/logger.js"
 const FRAMEWORK_UPDATE = ["plugins", "other", "update.js"]
 
 /** 转发给框架的固定命令：插件名用目录名，框架的 `getPlugin()` 才认得出 */
-export const FORWARD_MSG = `#更新${PLUGIN}`
+export const FORWARD_MSG = `#更新${PLUGIN_DIR}`
 
 /** 框架更新模块的绝对路径 */
 export const frameworkUpdatePath = () => path.join(botRoot(), ...FRAMEWORK_UPDATE)
 
 /** 本插件目录的默认位置 */
-export const pluginDir = () => path.join(botRoot(), "plugins", PLUGIN)
+export const pluginDir = () => path.join(botRoot(), "plugins", PLUGIN_DIR)
 
 /**
  * 本插件目录是不是 git 仓库

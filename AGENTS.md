@@ -1,4 +1,4 @@
-# Together-Plugin
+# Compass-Plugin
 
 云崽插件：联机组队、路线查询。文档入口是 `docs/设计文档.md`（决策与约束），**改行为前先读它**；
 实现口径按主题拆在 `docs/` 下的实现专题（架构 / 功能与命令 / 模块-联机 / 模块-路线查询 /
@@ -22,11 +22,11 @@
 
 两个业务模块（coop / route）互不 import，跨模块数据一律经 `apps/` 传。
 
-`modules/gacha/` 是 0.10.0 的抽卡模块：粉球、攒抽、抽卡概率、模拟十连已挂载（`apps/gacha.js` + 8 条命令 + 用户预设 `data/gacha/users/<qq>.json`）；十连的**次数与保底状态存 Redis**（`Yz:Together:gacha:<gid>:<qq>`，14 天过期，Redis 不在场时回落 `data/gacha/<gid>.json`）；`rules.js` 是版本收入表（当前只收录到 7.3），`model.js` 是**离线概率模型**，`pool.js` 读 miao 的当期卡池。
+`modules/gacha/` 是 0.11.0 的抽卡模块：粉球、攒抽、抽卡概率、模拟十连已挂载（`apps/gacha.js` + 9 条命令 + 用户预设 `data/gacha/users/<qq>.json`）；十连的**次数与保底状态存 Redis**（`Yz:Compass:gacha:<gid>:<qq>`，14 天过期，Redis 不在场时回落 `data/gacha/<gid>.json`）；`rules.js` 是版本收入表（当前只收录到 7.3），`model.js` 是**离线概率模型**，`pool.js` 读 miao 的当期卡池。
 
 `modules/route/` 是唯一**完全无状态**的业务模块：不读也不写 `data/`、不挂定时任务、不 import 其它模块，词条表是代码里的常量。
 
-`modules/update/` 不是业务模块：它只把 `#联机更新` 转发给框架的 `plugins/other/update.js`，**不许自己实现 git / 重启**（否则会和框架的行为分叉，漏掉「远程地址错误 / 合并冲突 / `package.json` 变了才装依赖」这些分支）。
+`modules/update/` 不是业务模块：它只把 `#更新罗盘` 转发给框架的 `plugins/other/update.js`，**不许自己实现 git / 重启**（否则会和框架的行为分叉，漏掉「远程地址错误 / 合并冲突 / `package.json` 变了才装依赖」这些分支）。
 
 ### `modules/coop/` 的文件分工（0.2.0 起）
 
@@ -72,12 +72,12 @@
 - `#组队结束` / `#组队解散` 必须排在 `#组队` 之前，否则会被 `^#组队(?:\s+(.+))?$` 吃掉
 - `#路线` 与 `#路线开关` 是两条独立正则，不靠参数分支：`#路线` 的 `(.+)?` 会把 `开关` 当词条吞掉
 
-### 更新别名（`#联机更新`）
+### 更新别名（`#更新罗盘`）
 
-- 实现在 `apps/update.js` + `modules/update/index.js`，**只转发**：造影子事件把 `msg` 换成 `#更新Together-Plugin`，调框架 `update` 类的 `update()`
+- 实现在 `apps/update.js` + `modules/update/index.js`，**只转发**：造影子事件把 `msg` 换成 `#更新Compass-Plugin`，调框架 `update` 类的 `update()`
 - 用 `Object.create(e)` 造影子事件，**不要直接改 `e.msg`**：改了之后同一条消息后面的插件看到的也是新消息，等于篡改事件
-- 正则必须整串匹配（`/^#联机更新$/`）：不锚定会接走 `#联机更新 强制`，反而挡掉框架自己的强制更新
-- 命令名不能以「更新」开头，见 `docs/功能与命令.md` §4。
+- 正则必须整串匹配（`/^#更新罗盘$/`）：不锚定会接走 `#更新罗盘 强制`，反而挡掉框架自己的强制更新
+- 命令名默认不能以「更新」开头（MCSM-Plugin 的 accept 前缀会先接走）；`#更新罗盘` 是用户 2026-12-13 定的显式例外，装了 MCSM 的机器上要改回 `#罗盘更新`
 - 优先级用 `UPDATE_PRIORITY = -201000`，**不能**跟模块命令共用 -200000：Atlas-Plugin 有一条 `^#(.+)$` 兜底规则（默认 10000），排在它后面就会「发出去没反应」
 - 目录不是 git 仓库时抛 `ValidationError` 回人话（框架自己的 `getPlugin()` 查不到 `.git` 是静默 `return false`，用户看不到任何反馈）
 
@@ -148,7 +148,7 @@ node test/run.mjs
 - 临时产物只写 `test/.test-tmp/`，跑套件不许在仓库里留下 `config/config.yaml` 或 `data/` 下的文件
 - 新增回归前，先临时还原被修的代码确认它会转红，再恢复
 - **`modules/route/index.js` 要动态 import**：它 import 了 `components/base.js`，后者在模块求值时就抓 `globalThis.plugin`。套件必须先 `installFrameworkStubs()` 再 `await import(...)`，否则报「找不到框架的 plugin 基类」
-- **套件要能在两种目录里跑出同样结果**：独立 checkout（`<工作目录>`，没有兄弟插件）与部署目录（`<bot根>/plugins/Together-Plugin`，旁边就是真实 miao）。凡是会 `import("../../miao-plugin/...")` 的代码，必须把加载器做成可注入（见 `gameNameOf` 的 `loadPlayer`），否则在部署目录会真的把 miao 加载进来 —— 断言可能全过，但进程不退出（miao 的模块持有句柄），表现为「套件超时被杀」
+- **套件要能在两种目录里跑出同样结果**：独立 checkout（`<工作目录>`，没有兄弟插件）与部署目录（`<bot根>/plugins/Compass-Plugin`，旁边就是真实 miao）。凡是会 `import("../../miao-plugin/...")` 的代码，必须把加载器做成可注入（见 `gameNameOf` 的 `loadPlayer`），否则在部署目录会真的把 miao 加载进来 —— 断言可能全过，但进程不退出（miao 的模块持有句柄），表现为「套件超时被杀」
 - **`yaml` / `art-template` 由宿主提供，插件目录不声明依赖**：`components/config.js`、`guoba/index.js` 与两个套件直接 `import`，在 bot 里靠 bot 根解析；独立 checkout 与 CI 靠 `npm install --no-save` 临时装（不写 `package.json`、不生成锁文件）。**改 CI 时别删掉装依赖那一步**，否则 4 个套件会在 import 阶段 `ERR_MODULE_NOT_FOUND`
 - 十连页（`resources/gacha/ten.html` + `ten.css`）**不套主题版式**：素材与配色照搬原版，四项主题版式断言对它豁免
 - **`ui-baseline` 变红先当「需要复核」**：它锁定本地主题与 Meta 上游两份 CSS 的摘要（统一 LF），任一端改版都会红，不代表本插件出错

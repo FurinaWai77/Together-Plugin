@@ -7,9 +7,9 @@
 import fs from "node:fs"
 import path from "node:path"
 
-export const PLUGIN = "Together-Plugin"
-export const PLUGIN_TITLE = "联机 · 路线"
-export const PLUGIN_DSC = "联机组队、路线查询"
+export const PLUGIN = "Compass-Plugin"
+export const PLUGIN_TITLE = "罗盘 · 联机 / 路线 / 抽卡"
+export const PLUGIN_DSC = "联机组队、路线查询、抽卡模拟"
 /**
  * 模块命令统一优先级：**排在所有外部插件之前**（数字越小越先跑）
  *
@@ -33,7 +33,7 @@ export const PRIORITY = -200000
 /**
  * 更新简写的优先级（比模块命令再靠前一档）
  *
- * `#联机更新` 的竞争者同样是 Atlas 的 `^#(.+)$` 兜底（默认 10000）。更新是运维命令，
+ * `#更新罗盘` 的竞争者同样是 Atlas 的 `^#(.+)$` 兜底（默认 10000）。更新是运维命令，
  * 一旦排在别人后面，症状是「发出去没反应」——消息被接住又不认识，比「抢了别人的命令」
  * 难查得多。所以比模块命令再靠前 1000，保持「运维最优先」的语义。
  */
@@ -41,6 +41,9 @@ export const UPDATE_PRIORITY = -201000
 
 /** 插件根目录（components/ 的上一层） */
 export const pluginRoot = path.resolve(import.meta.dirname, "..")
+
+/** 实际目录名：目录还没跟着改名时，模板路径与更新转发都以它为准 */
+export const PLUGIN_DIR = path.basename(pluginRoot)
 
 /**
  * 协议级上限：写进数据格式或模板结构，不做成配置项
@@ -88,6 +91,8 @@ export const COMMANDS = [
     who: "发起人 / 管理",
     out: "文本",
     ready: true,
+    /** 总帮助页只留 #联机帮助 与 #联机开关，其余进联机子帮助页 */
+    help: false,
     reg: /^#组队结束\s*(\d+)?$/,
     desc: "正常收车，计入 recent 与 stats",
   },
@@ -99,6 +104,8 @@ export const COMMANDS = [
     who: "发起人 / 管理",
     out: "文本",
     ready: true,
+    /** 总帮助页只留 #联机帮助 与 #联机开关，其余进联机子帮助页 */
+    help: false,
     reg: /^#组队解散\s*(\d+)?$/,
     desc: "直接解散，只记 recent，不计 stats",
   },
@@ -110,6 +117,8 @@ export const COMMANDS = [
     who: "所有人",
     out: "图 / 文本",
     ready: true,
+    /** 总帮助页只留 #联机帮助 与 #联机开关，其余进联机子帮助页 */
+    help: false,
     reg: /^#组队(?:\s+(.+))?$/,
     desc: "不带参数看本群队伍；带参数立即发起或预约发起",
   },
@@ -121,6 +130,8 @@ export const COMMANDS = [
     who: "所有人",
     out: "文本",
     ready: true,
+    /** 总帮助页只留 #联机帮助 与 #联机开关，其余进联机子帮助页 */
+    help: false,
     reg: /^#上车\s*(\d+)?$/,
     desc: "加入队伍；不编号时进唯一进行中的车",
   },
@@ -132,6 +143,8 @@ export const COMMANDS = [
     who: "所有人",
     out: "文本",
     ready: true,
+    /** 总帮助页只留 #联机帮助 与 #联机开关，其余进联机子帮助页 */
+    help: false,
     reg: /^#下车\s*(\d+)?$/,
     desc: "退出队伍；不编号时退自己所在的唯一一队",
   },
@@ -245,36 +258,49 @@ export const COMMANDS = [
   {
     key: "helpSelf",
     module: "meta",
+    cmd: "#罗盘帮助",
+    app: "help",
+    who: "所有人",
+    out: "图",
+    ready: true,
+    /** 帮助自身不列进帮助页（用户 2026-12-13 定） */
+    help: false,
+    reg: /^#罗盘帮助$/,
+    desc: "总帮助：各模块入口一页",
+  },
+  {
+    key: "coopSwitch",
+    module: "coop",
+    cmd: "#联机开关",
+    app: "admin",
+    who: "master",
+    out: "文本",
+    ready: true,
+    reg: /^#联机开关$/,
+    desc: "切换本群联机模块开关",
+  },
+  {
+    key: "updateSelf",
+    module: "meta",
+    cmd: "#更新罗盘",
+    app: "update",
+    who: "master",
+    out: "文本",
+    ready: true,
+    /** 命名约束见 docs/功能与命令.md §4。 */
+    reg: /^#更新罗盘$/,
+    desc: "更新本插件（转发给框架的 #更新<目录名>）",
+  },
+  {
+    key: "coopHelp",
+    module: "coop",
     cmd: "#联机帮助",
     app: "help",
     who: "所有人",
     out: "图",
     ready: true,
     reg: /^#联机帮助$/,
-    desc: "帮助图（全部命令一页）",
-  },
-  {
-    key: "coopSwitch",
-    module: "coop",
-    cmd: "#组队开关",
-    app: "admin",
-    who: "master",
-    out: "文本",
-    ready: true,
-    reg: /^#组队开关$/,
-    desc: "切换本群联机模块开关",
-  },
-  {
-    key: "updateSelf",
-    module: "meta",
-    cmd: "#联机更新",
-    app: "update",
-    who: "master",
-    out: "文本",
-    ready: true,
-    /** 命名约束见 docs/功能与命令.md §4。 */
-    reg: /^#联机更新$/,
-    desc: "更新本插件（转发给框架的 #更新Together-Plugin）",
+    desc: "联机模块的子帮助：全部指令一页",
   },
   {
     key: "gachaHelp",
@@ -328,7 +354,7 @@ export const COMMANDS = [
   {
     key: "gachaProbability",
     module: "gacha",
-    cmd: "#抽卡概率 180",
+    cmd: "#抽卡概率 180 [角色|武器] [垫30] [2命]",
     app: "gacha",
     who: "所有人",
     out: "图",

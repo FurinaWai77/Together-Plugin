@@ -127,11 +127,12 @@ check("每条 ready 命令的正则都能匹配自己的示例串", () => {
     routeGather: "#单人采集指令",
     routeStarter: "#萌新锄地指南",
     routeTips: "#锄地技巧收录整合",
-    helpSelf: "#联机帮助",
-    coopSwitch: "#组队开关",
+    helpSelf: "#罗盘帮助",
+    coopHelp: "#联机帮助",
+    coopSwitch: "#联机开关",
     routeSwitch: "#路线开关",
 
-    updateSelf: "#联机更新",
+    updateSelf: "#更新罗盘",
   }
   const failed = []
   for (const c of COMMANDS) {
@@ -142,8 +143,8 @@ check("每条 ready 命令的正则都能匹配自己的示例串", () => {
   must(failed.length === 0, failed.join("；"))
 })
 
-check("#组队 不会误吃 #组队结束 / #组队解散 / #组队开关", () => {
-  for (const msg of ["#组队结束", "#组队解散 1", "#组队开关"]) {
+check("#组队 不会误吃 #组队结束 / #组队解散 / #联机开关", () => {
+  for (const msg of ["#组队结束", "#组队解散 1", "#联机开关"]) {
     must(!REG.coopBoard.test(msg), `#组队 的正则不该匹配「${msg}」`)
   }
   must(REG.coopBoard.test("#组队"), "#组队 应匹配不带参数的形式")
@@ -216,10 +217,10 @@ check("命令正则默认以 `^#` 开头；只有 #十连 例外认裸词（2026
   must(REG.gachaTen.test("十连"), "#十连 的规则应认裸词「十连」")
 })
 
-check("更新别名只认整串 #联机更新，旧名不复活", () => {
-  must(REG.updateSelf.test("#联机更新"), "更新别名应匹配「#联机更新」")
+check("更新别名只认整串 #更新罗盘，旧名不复活", () => {
+  must(REG.updateSelf.test("#更新罗盘"), "更新别名应匹配「#更新罗盘」")
   /** 旧名 `#更新联机` 在装了 MCSM-Plugin 的机器上会被它的 accept 前缀吞掉，已废弃 */
-  for (const msg of ["#联机更新 强制", "#更新联机", "#更新Together-Plugin", "#更新", "#更新日志"]) {
+  for (const msg of ["#更新罗盘 强制", "#更新联机", "#联机更新", "#更新Compass-Plugin", "#更新", "#更新日志"]) {
     must(!REG.updateSelf.test(msg), `更新别名不该匹配「${msg}」`)
   }
 })
@@ -324,7 +325,7 @@ await check("渲染成功时只发图、且 return true（不再多发一条文�
 
 await check("开关命令在私聊里会被拒绝并说明原因", async () => {
   const inst = new apps.TogetherAdmin()
-  inst.e = { isGroup: false, user_id: "200000002", self_id: "300000003", msg: "#组队开关" }
+  inst.e = { isGroup: false, user_id: "200000002", self_id: "300000003", msg: "#联机开关" }
   sent.length = 0
   await inst.coopSwitch()
   must(sent.length === 1, `应回一条消息，实际 ${sent.length} 条`)

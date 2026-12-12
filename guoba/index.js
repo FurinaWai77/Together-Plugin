@@ -26,7 +26,7 @@ const pluginInfo = {
   name: PLUGIN,
   title: PLUGIN_TITLE,
   description: PLUGIN_DSC,
-  author: ["Together-Plugin"],
+  author: ["Compass-Plugin"],
   authorLink: [],
   link: "",
   isV3: true,

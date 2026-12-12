@@ -26,7 +26,7 @@ const schemas = support.configInfo.schemas
 const panelFields = schemas.filter(s => s.field && !s.field.startsWith("_")).map(s => s.field)
 
 check("supportGuoba 返回锅巴要的三件套", () => {
-  must(support.pluginInfo?.name === "Together-Plugin", `pluginInfo.name 应为 Together-Plugin，实际 ${support.pluginInfo?.name}`)
+  must(support.pluginInfo?.name === "Compass-Plugin", `pluginInfo.name 应为 Compass-Plugin，实际 ${support.pluginInfo?.name}`)
   must(typeof support.pluginInfo?.title === "string" && support.pluginInfo.title, "pluginInfo.title 不能为空")
   must(typeof support.pluginInfo?.description === "string" && support.pluginInfo.description, "pluginInfo.description 不能为空")
   must(Array.isArray(support.pluginInfo?.author), "pluginInfo.author 应为数组")

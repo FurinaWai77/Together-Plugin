@@ -142,7 +142,7 @@ export async function ten(ctx, e, msg) {
       return true
     }
 
-    /** 状态在 Redis（key `Yz:Together:gacha:<gid>:<qq>`，14 天过期），Redis 不在场时回落文件 */
+    /** 状态在 Redis（key `Yz:Compass:gacha:<gid>:<qq>`，14 天过期），Redis 不在场时回落文件 */
     const user = await readTenState(gid, qq)
     /** 三种池共用一个计数，主人也不豁免 */
     const remaining = remainingOf(user, config?.gacha?.simDaily)

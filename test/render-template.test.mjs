@@ -18,7 +18,7 @@ import { pinkData, saveData, settingsData, tenData } from "../modules/gacha/view
 import { parseProbabilityMessage, probabilityBoard } from "../modules/gacha/probability.js"
 import { saveTable } from "../modules/gacha/income.js"
 import { defaultGacha } from "../modules/gacha/store.js"
-import { gachaHelpData, gachaHelpText, helpData, helpText } from "../resources/help/help-cfg.js"
+import { coopHelpData, coopHelpText, gachaHelpData, gachaHelpText, helpData, helpText } from "../resources/help/help-cfg.js"
 import { createChecker, must, pluginRoot, readText } from "./_helper.mjs"
 
 const { check, finish } = createChecker("渲染模板")
@@ -172,7 +172,7 @@ check("模板用的是主题的卡片结构（head-card / body-card / foot-card�
     for (const cls of ["card head-card", "card body-card", "card foot-card", "header", "game-name", "copyright"]) {
       must(new RegExp(`class="${cls}"`).test(html) || new RegExp(`class="[^"]*\\b${cls.split(" ").pop()}\\b`).test(html), `${tpl} 缺少主题类名 ${cls}`)
     }
-    must(html.includes("Together-Plugin"), `${tpl} 的 .game-name 应写插件名`)
+    must(html.includes("罗盘"), `${tpl} 的 .game-name 应写插件名`)
   }
   must(!readText(`resources/${TPL.help}.html`).includes("help-desc"), "帮助页不该再有 .help-desc（0.5.0 起只留命令名）")})
 
@@ -193,7 +193,7 @@ check("帮助图渲染结果里有每条 ready 命令与页脚", () => {
   must(all.length > 0, "帮助数据里一条命令都没有")
   for (const item of all) must(html.includes(item.title), `帮助图里没有命令 ${item.title}`)
   must(html.includes("Created By"), "帮助图缺少页脚")
-  must(html.includes("Together-Plugin"), "页脚里应出现插件名")
+  must(html.includes("罗盘"), "页脚里应出现插件名")
 })
 
 check("帮助页照 #meta帮助 的版式：分组条 + 三列网格 + 命令名与说明两行", () => {
@@ -222,8 +222,15 @@ check("帮助图只列本版本已实现的命令（不许宣传还没做的）"
   const leaked = pending.filter(t => titles.includes(t))
   must(leaked.length === 0, `帮助图里混进了未实现的命令：${leaked.join("、")}`)
   /** 反过来：已经实现的命令必须在帮助图里 */
-  must(titles.includes("#组队 [目标] [时间]"), "联机已实现，帮助图里应该有它")
+  /** 总帮助只放模块入口；具体命令在各自的子帮助页 */
+  must(titles.includes("#联机帮助"), "联机模块入口应在帮助图里")
   must(titles.includes("#锄地指令"), "路线已实现，帮助图里应该有它")
+
+  const coopTitles = coopHelpData().helpGroup.flatMap(g => g.list).map(i => i.title)
+  must(coopTitles.includes("#组队 [目标] [时间]"), "联机子帮助里应该有组队命令")
+  const gachaTitles = gachaHelpData().helpGroup.flatMap(g => g.list).map(i => i.title)
+  must(gachaTitles.includes("#粉球 20 原石 15000"), "抽卡子帮助里应该有粉球命令")
+  must(!gachaTitles.includes("#抽卡帮助"), "抽卡子帮助不该列自己")
 })
 
 check("联机列表图渲染出队伍、成员与页脚", () => {
@@ -319,16 +326,20 @@ check("帮助图只有一页，且包含全部三个分组（联机 / 路线 / �
   }
   /** 帮助入口两条：总帮助 + 抽卡子帮助（用户 2026-12-13 定的两级结构） */
   const helps = COMMANDS.filter(c => c.app === "help").map(c => c.cmd)
-  must(helps.includes("#联机帮助"), `总帮助入口缺失，实际 ${helps.join("、")}`)
+  must(helps.includes("#罗盘帮助"), `总帮助入口缺失，实际 ${helps.join("、")}`)
+  must(helps.includes("#联机帮助"), `联机子帮助入口缺失，实际 ${helps.join("、")}`)
   must(helps.includes("#抽卡帮助"), `抽卡子帮助入口缺失，实际 ${helps.join("、")}`)
 
-  /** 总帮助的抽卡分组只留「抽卡帮助」与「抽卡开关」两条 */
-  const gacha = data.helpGroup.find(g => g.group === "抽卡")
-  must(gacha && gacha.list.length === 2, `总帮助的抽卡分组应只有 2 条，实际 ${gacha?.list.length}`)
-  must(
-    gacha.list.map(i => i.title).join("、") === "#抽卡帮助、#抽卡开关",
-    `抽卡分组内容不对：${gacha.list.map(i => i.title).join("、")}`,
-  )
+  /** 总帮助里每个模块分组都只留「模块帮助 + 模块开关」两条 */
+  const expectGroups = {
+    联机: ["#联机帮助", "#联机开关"],
+    抽卡: ["#抽卡帮助", "#抽卡开关"],
+  }
+  for (const [name, titles] of Object.entries(expectGroups)) {
+    const g = data.helpGroup.find(item => item.group === name)
+    must(g && g.list.length === 2, `总帮助的${name}分组应只有 2 条，实际 ${g?.list.length}`)
+    must(g.list.map(i => i.title).join("、") === titles.join("、"), `${name}分组内容不对：${g.list.map(i => i.title).join("、")}`)
+  }
 })
 
 check("每条命令都落在正确的帮助分组里（没被兜底规则吞掉）", () => {
@@ -339,10 +350,10 @@ check("每条命令都落在正确的帮助分组里（没被兜底规则吞掉�
   const where = {}
   for (const g of helpData().helpGroup) for (const item of g.list) where[item.title] = g.group
   const expect = {
-    "#联机帮助": "帮助与运维",
-    "#联机更新": "帮助与运维",
+    "#联机帮助": "联机",
+    "#更新罗盘": "帮助与运维",
 
-    "#组队开关": "联机",
+    "#联机开关": "联机",
     "#路线开关": "路线查询",
     "#锄地指令": "路线查询",
   }
@@ -371,7 +382,7 @@ check("帮助页的分组内顺序是「给人读的顺序」，不是 COMMANDS 
 
   must(
     JSON.stringify(titlesOf("联机")) ===
-      JSON.stringify(["#组队 [目标] [时间]", "#上车 [编号]", "#下车 [编号]", "#组队结束 <编号>", "#组队解散 <编号>", "#组队开关"]),
+      JSON.stringify(["#联机帮助", "#联机开关"]),
     `联机分组的顺序不对：${titlesOf("联机").join(" → ")}`,
   )
 

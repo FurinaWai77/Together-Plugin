@@ -1,4 +1,4 @@
-# Together-Plugin · 回归套件
+# Compass-Plugin · 回归套件
 
 ## 怎么跑
 
@@ -37,7 +37,7 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 
 云端没有 bot 根、也没有本机那两条 Junction，不装就会在 import 阶段 `ERR_MODULE_NOT_FOUND`，表现为「7 个套件秒失败、日志里只有 exit code 1」。`--no-save` 保证装完 `git status` 仍干净、也不生成 `package-lock.json`。
 
-## 当前套件（0.10.0）
+## 当前套件（0.11.0）
 
 | 套件 | 验什么 |
 | --- | --- |
@@ -55,7 +55,7 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 | `gacha-store.test.mjs` | 抽卡用户预设：出厂值不落盘、改过才写、坏文件与越界值自愈、同一个人并发写不丢更新、粉球图 view model 字段齐全 |
 | `smoke-imports.test.mjs` | 入口：`index.js` 导出的五个 app 能被 `new`、rule 与命令清单一一对应、`#组队结束/解散` 排在 `#组队` 之前、`#路线` 与 `#路线开关` 各走各的、更新别名排在 Atlas 兜底之前、出图成功 `return true` / 回退文本 `return false`、task 的 `fnc` 是函数 |
 | `route-query.test.mjs` | 路线：词条表 id/title 唯一、分类与刷新周期都在枚举里、别名不跨词条撞车、图片路径等于 `img/<分类>/<id>.jpg`；`normalize` 全角转半角；五级降级（标题精确 / 别名精确 / 唯一包含 / 多命中给候选 / 没找到）、不做模糊纠错、空泛词当没写词条；五个总览的文本回退；图缺时 `showBoard` 仍 `return true`、私聊抛 `ValidationError`；图都到位时逐张核对大小（没图就跳过） |
-| `update-alias.test.mjs` | 更新别名：`#联机更新` 只认整串（旧名 `#更新联机` 不复活）、命令名不以「更新」开头、转发串是插件目录名、优先级 -201000 排在 Atlas 兜底（10000）之前、影子事件只换 `msg` 不污染原事件、目录不是 git 仓库时抛人话而不是静默 |
+| `update-alias.test.mjs` | 更新别名：`#更新罗盘` 只认整串（旧名 `#更新联机` 不复活）、命令名不以「更新」开头、转发串是插件目录名、优先级 -201000 排在 Atlas 兜底（10000）之前、影子事件只换 `msg` 不污染原事件、目录不是 git 仓库时抛人话而不是静默 |
 | `at-guard.test.mjs` | 转发守卫：`@` 的是别的 bot 时五个 app 的所有可运行入口一律 `return false` 且不发送消息；`@` 本 bot、未 @ 任何人、私聊三种情况不误伤；`e.at` 为数组时也能判定 |
 | `coop-time.test.mjs` | 时间解析：三种写法、跨天跨月跨年、`02-29` 平年顺延、超 `scheduleMaxDays` 拒绝、非法输入一律报错不猜、目标里的数字与冒号不误切 |
 | `coop-state.test.mjs` | 状态机：建队与上限、一人一队、满员、上下车、队长顺延、自动解散、收车 / 解散 / 到期、提前提醒不重发、重启自愈的 30 分钟窗口 |
@@ -113,4 +113,4 @@ New-Item -ItemType Junction -Path node_modules\art-template -Target "<bot根>\no
 
 ## 框架场景草案
 
-ci/profile.mjs 和 test/e2e/ 供 Yunzai-Plugin-CI 试接入。使用合成群、无账号、无生产数据的干净实例，需另在框架中执行。检查应用加载日志和回执，保留图片，人工确认看板成员和指南内容。框架安装目录名与 Together-Plugin 的大小写一致后再另测更新转发，隔离测试不触发实际更新。原工作流继续运行本地回归。
+ci/profile.mjs 和 test/e2e/ 供 Yunzai-Plugin-CI 试接入。使用合成群、无账号、无生产数据的干净实例，需另在框架中执行。检查应用加载日志和回执，保留图片，人工确认看板成员和指南内容。框架安装目录名与 Compass-Plugin 的大小写一致后再另测更新转发，隔离测试不触发实际更新。原工作流继续运行本地回归。
