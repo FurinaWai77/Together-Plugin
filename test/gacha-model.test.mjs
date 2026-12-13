@@ -75,13 +75,15 @@ check("离线命令按设计分流，关闭时全部让行", () => {
   for (const [msg, expected] of [
     ["#攒抽", "攒抽"], ["#攒抽设置", "攒抽设置"], ["#攒抽设置 跨度 2", "攒抽设置"],
     ["#十连", "ten"], ["#十连角色1", "ten"], ["#十连武器2", "ten"], ["#十连2", "ten"],
+    /** 0.11.0：武器 / 常驻 / 池 可以写在两侧，也可以不带 # */
+    ["#武器十连", "ten"], ["#常驻十连", "ten"], ["#十连常驻", "ten"], ["十连", "ten"], ["#十连武器", "ten"],
     ["#抽卡概率 180", "抽卡概率"], ["#抽卡概率", true],
   ]) {
     assert.equal(classify(msg, true), expected, msg)
     assert.equal(classify(msg, false), false)
   }
   for (const msg of ["#单抽3", "#单卡", "#十奖", "##十连", "#百连", "#定轨", "#抽奖", "#抽卡记录",
-    "十连", "#十连 角色1", "#十连武器3", "#攒抽设置项", "#攒抽记录"]) {
+    "#十连 角色1", "#十连武器3", "#攒抽设置项", "#攒抽记录", "#攒抽 2"]) {
     for (const enabled of [false, true]) assert.equal(classify(msg, enabled), false)
   }
 })
