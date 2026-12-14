@@ -38,6 +38,7 @@ body {
   background: transparent;
 }
 .container {
+  position: relative;
   width: 1286px;
   height: 670px;
   background-image: url(./items/background.jpg);
@@ -151,6 +152,19 @@ body {
   z-index: 101;
   overflow: hidden;
 }
+/* 缺卡面时，名称留在星级、元素和五星抽数上方。 */
+.item-name {
+  position: absolute;
+  inset: 52px 5px auto;
+  height: 210px;
+  z-index: 120;
+  writing-mode: vertical-rl;
+  text-align: center;
+  align-content: center;
+  color: #202839;
+  text-shadow: 0 0 5px #fff;
+  font: 24px/1.25 YS, sans-serif;
+}
 .item-element {
   position: absolute;
   width: 65px;
@@ -182,10 +196,11 @@ body {
 }
 .logo {
   position: absolute;
-  right: 55px;
-  bottom: 35px;
-  color: rgba(157, 189, 237, 0.75);
-  font-size: 24px;
-  font-family: 'tttgbnumber', sans-serif;
+  inset: auto 65px 28px;
+  display: flex;
+  justify-content: space-between;
+  color: #e3ebfb;
+  text-shadow: 0 1px 4px #10152b;
+  font: 22px YS, sans-serif;
   z-index: 1000;
 }

@@ -1,13 +1,12 @@
 /**
  * 抽卡模块的业务编排
  *
- * 目前只有粉球计算器（0.10.0 第一块）。`#攒抽` / `#攒抽设置` / `#抽卡概率`
- * 按 `docs/模块-抽卡设计.md` 的顺序后续接入，本文件保持「一个出口一个函数」。
- *
  * 这一层是唯一会 `throw ValidationError` 的地方；参数非法不抛错也不回复，
  * 直接 `return true` 静默（设计文档 §二）。
  */
 import { config } from "../../components/config.js"
+import { REG } from "../../components/constants.js"
+import { log } from "../../components/logger.js"
 import { renderImageOnly, TPL } from "../../components/render.js"
 import { loadPeriods, pickCurrent, remainingDays } from "./calendar.js"
 import { saveTable } from "./income.js"
@@ -16,7 +15,7 @@ import { currentPool } from "./pool.js"
 import { PROB_KIND, parseProbabilityMessage, probabilityBoard } from "./probability.js"
 import { DATA_VERSION, VERSIONS } from "./rules.js"
 import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
-import { mutateTenState, readTenState, remainingOf, stateOf } from "./sim-store.js"
+import { readTenState, remainingOf, stateOf, writeTenState } from "./sim-store.js"
 import { defaultGacha, mutateUser, readUser } from "./store.js"
 import { drawTen } from "./ten.js"
 import { pinkQueryText } from "./text.js"
@@ -74,7 +73,7 @@ async function currentPeriod(now = Date.now()) {
   if (current && VERSIONS[current.version]) {
     return { version: current.version, days: remainingDays(current, now) }
   }
-  return { version: DATA_VERSION, days: VERSIONS[DATA_VERSION].days }
+  return { version: DATA_VERSION, days: VERSIONS[DATA_VERSION].days, fallback: true }
 }
 
 /** `#抽卡概率`：目标概率与分档 */
@@ -96,6 +95,8 @@ export async function probabilityCalc(ctx, e, msg) {
 
 /** 正在出图的十连（群 + 人）：重复请求静默结束（设计文档 §五.4） */
 const pendingTen = new Set()
+// 图已发出但存档失败，不能拿旧保底再抽。只暂停这个群的本人，核对后重载插件。
+const unrecordedTen = new Set()
 
 /**
  * 解析十连命令
@@ -104,14 +105,14 @@ const pendingTen = new Set()
  * 关键词决定池别，数字决定第几个 UP（0 起；**缺省第 1 个**，写 `2` 才抽第二个）。
  */
 export function parseTen(msg) {
-  const text = String(msg ?? "").trim().replace(/^#/, "")
-  if (!/^(?:角色|武器|池|常驻|[12])*十连(?:角色|武器|池|常驻|[12])*$/.test(text)) return null
-
-  const pool = text.includes("武器") ? "武器" : text.includes("常驻") ? "常驻" : "角色"
-  const order = /[12]/.exec(text)?.[0]
-  /** 缺省抽第 1 个 UP（用户 2026-12-13 定；写 2 才抽第二个） */
-  const target = pool === "常驻" ? 0 : order ? Number(order) - 1 : 0
-  return { pool, target }
+  const text = String(msg ?? "").trim()
+  if (!REG.gachaTen.test(text)) return null
+  const pools = text.match(/角色|武器|常驻/g) ?? []
+  const numbers = text.match(/[12]/g) ?? []
+  if (pools.length > 1 || numbers.length > 1 || (text.match(/池/g) ?? []).length > 1) return null
+  const pool = pools[0] ?? "角色"
+  if (pool === "常驻" && numbers.length) return null
+  return { pool, target: numbers[0] === "2" ? 1 : 0 }
 }
 
 /**
@@ -119,11 +120,11 @@ export function parseTen(msg) {
  *
  * 流程与失败语义按设计文档 §五.4：
  *   登记处理中 → 读档核余量 → 内存模拟 → 出图成功后才扣次与推进状态。
- * 出图失败不扣次、不推进；发送成功但落盘失败则这次不推进（下次重新读档）。
+ * 出图失败不扣次、不推进；已送达但保存失败时记下待核对的结果，不自动重发。
  */
 export async function ten(ctx, e, msg) {
   const parsed = parseTen(msg)
-  if (!parsed) return false
+  if (!parsed) return REG.gachaTen.test(String(msg ?? "").trim())
 
   const gid = String(ctx?.groupId ?? "").trim()
   /** 十连仅群内使用 */
@@ -133,6 +134,10 @@ export async function ten(ctx, e, msg) {
 
   const key = `${gid}:${qq}`
   if (pendingTen.has(key)) return true
+  if (unrecordedTen.has(key)) {
+    await ctx.reply("上次十连的存档需要核对，已暂停你在本群的模拟。请联系机器人主人。")
+    return true
+  }
   pendingTen.add(key)
   try {
     /** 常驻池不需要当期卡池数据（名单在本地） */
@@ -151,9 +156,13 @@ export async function ten(ctx, e, msg) {
       return true
     }
 
-    const list = parsed.pool === "武器" ? entry?.weapon5 ?? [] : entry?.char5 ?? []
-    const target = list.length ? Math.min(Math.max(parsed.target, 0), list.length - 1) : 0
-    const { cards, next } = drawTen({ state: stateOf(user.state, parsed.pool), entry, target })
+    const { target } = parsed
+    const result = drawTen({ state: stateOf(user.state, parsed.pool), entry, target })
+    if (!result) {
+      await ctx.reply("所选卡池的 UP 数据不完整，本次未抽取。")
+      return true
+    }
+    const { cards, next } = result
 
     /** 页头：群名片 + 距上次五星的抽数 + 池名 / 定轨命定（照原版） */
     const nickname = String(e?.sender?.card || e?.sender?.nickname || e?.nickname || `QQ ${qq.slice(-4)}`)
@@ -166,7 +175,7 @@ export async function ten(ctx, e, msg) {
         parsed.pool === "常驻"
           ? "常驻池"
           : parsed.pool === "角色"
-            ? `角色池：${entry.char5[target] ?? entry.char5[0]}`
+            ? `角色池：${entry.char5[target]}`
             : "",
       bingWeapon: parsed.pool === "武器" ? entry.weapon5[target] ?? "" : "",
       lifeNum: next.fate ?? 0,
@@ -176,11 +185,12 @@ export async function ten(ctx, e, msg) {
     /** 图没发出去：不扣次、不推进 */
     if (!sent) return true
 
-    await mutateTenState(gid, qq, saved => {
-      saved.count = (Number(saved.count) || 0) + 1
-      saved.state = { ...(saved.state ?? {}), [parsed.pool]: next }
-      return saved
-    })
+    // 同一群的同一人仍在处理中，使用抽取时的档案，避免送达后再次读 Redis。
+    const updated = { day: user.day, count: user.count + 1, state: { ...user.state, [parsed.pool]: next } }
+    if (!await writeTenState(gid, qq, updated)) {
+      unrecordedTen.add(key)
+      log("error", `[Compass] 十连已送达，存档失败待核对：群尾号 ${gid.slice(-4)}，用户尾号 ${qq.slice(-4)}，${parsed.pool}池，第 ${updated.count} 次`)
+    }
     return true
   } finally {
     pendingTen.delete(key)
@@ -193,7 +203,7 @@ export async function save(ctx, e) {
   const data = qq ? readUser(qq) : defaultGacha()
   const current = await currentPeriod()
   const table = saveTable({ currentVersion: current.version, remainingDays: current.days, save: data.save })
-  return renderImageOnly(ctx, e, TPL.gachaSave, () => saveData(table, current.version))
+  return renderImageOnly(ctx, e, TPL.gachaSave, () => saveData(table, current.version, current.fallback))
 }
 
 /** `#攒抽设置`：无参数看明细，带参数改设置 */

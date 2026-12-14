@@ -37,7 +37,7 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 
 云端没有 bot 根、也没有本机那两条 Junction，不装就会在 import 阶段 `ERR_MODULE_NOT_FOUND`，表现为「7 个套件秒失败、日志里只有 exit code 1」。`--no-save` 保证装完 `git status` 仍干净、也不生成 `package-lock.json`。
 
-## 当前套件（0.11.0）
+## 当前套件（0.11.1）
 
 | 套件 | 验什么 |
 | --- | --- |
@@ -46,11 +46,12 @@ npm install --no-save --no-audit --no-fund "yaml@^2.9.1" "art-template@^4.13.2"
 | `render-template.test.mjs` | 编译并渲染四个模板，检查帮助分组与命令、队伍与成员、空状态及共享主题 |
 | `ui-baseline.test.mjs` | 模板 style 不硬编码颜色，本地主题摘要、miao 字体与 hydro 底图、Meta 两份主题文件的摘要；摘要变红表示需要复核，不等于本插件出错 |
 | `replies.test.mjs` | 参数提示、异常脱敏、群开关、两人联机流程、仅图片出口 |
-| `gacha-model.test.mjs` | 下一版的离线模型和验收样例，不向机器人注册任何规则 |
+| `gacha-model.test.mjs` | 概率与预算复算、实际命令入口、开关与原石月份让行 |
+| `gacha-banner.test.mjs` | 四星 UP 边界与固定种子分布、歪后必出、跨期换目标、五星槽位与名单缺失 |
 | `gacha-parse.test.mjs` | 粉球解析：连写与空格等价、覆盖语义、`#原石1..12` 让行 genshin、清空只清点名字段、可抽数折算与余数 |
-| `gacha-ten-order.test.mjs` | 十连卡面顺序：按星级降序（五星→四星→三星），同星级内保持抽到的先后 |
-| `gacha-ten.test.mjs` | 模拟十连：命令解析、五星命名（目标/常驻/另一把 UP）、次数与换日、按池隔离的保底存储、跨日只清次数不清状态 |
-| `gacha-probability.test.mjs` | 抽卡概率：默认值、池别专属参数、抽数与垫抽范围、非法输入、百分比与份数折算、180 抽六行、目标 2 命 10.5% |
+| `gacha-ten-order.test.mjs` | 十连卡面顺序：按星级降序（五星→四星→三星），同星级角色优先，同类保持抽到的先后 |
+| `gacha-ten.test.mjs` | 模拟十连：命令解析、五星命名（目标/常驻/另一把 UP）、次数与换日、跨日只清次数、并发、发送失败、Redis 与文件到期和写入中断 |
+| `gacha-probability.test.mjs` | 抽卡概率：默认值、池别专属参数、抽数与垫抽范围、非法输入、百分比与份数折算、180 抽各命座及平均份数、目标 2 命 10.5% |
 | `gacha-income.test.mjs` | 攒抽计算：首充 13,080 与扣减、激励两轨按档相加、四档原石与折算、当前版本按剩余天数、跨度与设置落地 |
 | `gacha-store.test.mjs` | 抽卡用户预设：出厂值不落盘、改过才写、坏文件与越界值自愈、同一个人并发写不丢更新、粉球图 view model 字段齐全 |
 | `smoke-imports.test.mjs` | 入口：`index.js` 导出的五个 app 能被 `new`、rule 与命令清单一一对应、`#组队结束/解散` 排在 `#组队` 之前、`#路线` 与 `#路线开关` 各走各的、更新别名排在 Atlas 兜底之前、出图成功 `return true` / 回退文本 `return false`、task 的 `fnc` 是函数 |

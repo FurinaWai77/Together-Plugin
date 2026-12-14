@@ -6,10 +6,10 @@
  *   - `武器`：限定武器池
  *   - `常驻`：常驻池 —— **五星 50/50 角色/武器、没有 UP、没有明光与定轨**
  *
- * 四星也照原插件：50% 角色、50% 武器，从常驻名单里抽（角色池/武器池再并上当期 UP 四星）。
+ * 活动四星先判 UP，歪时从排除当期 UP 的常驻名单抽取。常驻池不参与 UP 判定。
  * 顺序：星级降序，同星级角色在武器前（原插件 `orderBy(["star","type"], ["desc","asc"])`）。
  */
-import { fiveRate, ten } from "./model.js"
+import { fiveRate, selectBanner, ten } from "./model.js"
 import { roleInfo, STANDARD, weaponInfo } from "./pool.js"
 
 /** 从名单里随机取一个（名单为空时给占位名） */
@@ -18,9 +18,6 @@ const pick = (list, random, fallback = "未知道具") =>
 
 /** 五星光效变体：原版有 1..7 七张 shadow-5-N.png */
 const shadowVariant = random => 1 + Math.floor(random() * 7)
-
-/** 合并名单并去重 */
-const merge = (...lists) => [...new Set(lists.flat().filter(Boolean))]
 
 /**
  * 常驻池的十连：没有 UP/明光/定轨，五星按角色曲线走
@@ -60,21 +57,33 @@ function drawPermanent(state, random) {
  * @param {object|null} opts.entry 当期卡池；常驻池不需要
  * @param {number} opts.target 第几个 UP（0 起）
  * @param {() => number} [opts.random]
- * @returns {{cards: object[], next: object}}
+ * @returns {{cards: object[], next: object}|null} 所选活动池缺失时不推进
  */
 export function drawTen({ state, entry = null, target = 0, random = Math.random }) {
   const pool = state.pool
-  const result = pool === "常驻" ? drawPermanent(state, random) : ten(state, random)
-  const draws = result.draws
+  const permanent = pool === "常驻"
+  const isRole = pool === "角色"
+  const up4 = isRole ? entry?.char4 : entry?.weapon4
+  const up5 = isRole ? entry?.char5 : entry?.weapon5
+  if (!permanent && (!up4?.length || !up5?.[target])) return null
+  if (!permanent && new Set(up5).size !== up5.length) return null
+  if (pool === "武器" && (up5.length !== 2 || !up5[1 - target])) return null
 
-  /** 四星池：当期 UP ∪ 常驻名单（原插件是「常驻名单减去 UP」，并集分布等价、实现更稳） */
-  const role4 = pool === "角色" && entry ? merge(entry.char4, STANDARD.role4) : STANDARD.role4
-  const weapon4 = pool === "武器" && entry ? merge(entry.weapon4, STANDARD.weapon4) : STANDARD.weapon4
+  // 旧档只存序号。仅同一期可将序号对应到武器名，换期仍由 selectBanner 清命定。
+  let result
+  if (permanent) {
+    result = drawPermanent(state, random)
+  } else {
+    const saved = Number.isInteger(state.target) ? { ...state, target: up5[state.target] } : state
+    result = ten(selectBanner(saved, entry.period, up5[target]), random)
+  }
+  const role4 = isRole ? STANDARD.role4.filter(name => !up4.includes(name)) : STANDARD.role4
+  const weapon4 = pool === "武器" ? STANDARD.weapon4.filter(name => !up4.includes(name)) : STANDARD.weapon4
 
   /** 「N抽」= 这一抽在该池垫了第几次；出五星后归零 */
   let pityCounter = Number(state.pity) || 0
 
-  const cards = draws.map(draw => {
+  const cards = result.draws.map(draw => {
     pityCounter += 1
     const card = { stars: draw.stars, type: "weapon", name: "", art: "", elementIcon: "" }
 
@@ -91,20 +100,21 @@ export function drawTen({ state, entry = null, target = 0, random = Math.random 
         } else {
           card.name = pick(STANDARD.weapon5, random)
         }
-      } else if (pool === "角色") {
+      } else if (isRole) {
         card.type = "role"
-        card.name = draw.hit ? entry.char5[target] ?? entry.char5[0] : pick(STANDARD.role5, random)
+        card.name = draw.hit ? up5[target] : pick(STANDARD.role5.filter(name => !up5.includes(name)), random)
       } else if (draw.hit) {
-        card.name = entry.weapon5[target] ?? entry.weapon5[0]
-      } else if (!draw.guaranteed) {
-        const other = entry.weapon5.length > 1 ? (target + 1) % entry.weapon5.length : target
-        card.name = entry.weapon5[other] ?? entry.weapon5[0]
+        card.name = up5[target]
+      } else if (draw.standard) {
+        card.name = pick(STANDARD.weapon5.filter(name => !up5.includes(name)), random)
       } else {
-        card.name = pick(STANDARD.weapon5, random)
+        card.name = up5[(target + 1) % up5.length]
       }
     } else if (draw.stars === 4) {
-      /** 四星：50% 角色 / 50% 武器 */
-      if (random() < 0.5) {
+      if (draw.hit) {
+        card.type = isRole ? "role" : "weapon"
+        card.name = pick(up4, random)
+      } else if (random() < 0.5) {
         card.type = "role"
         card.name = pick(role4, random)
       } else {
@@ -127,7 +137,7 @@ export function drawTen({ state, entry = null, target = 0, random = Math.random 
    */
   cards.sort((a, b) => b.stars - a.stars || (a.type === b.type ? 0 : a.type === "role" ? -1 : 1))
 
-  return { cards, next: { ...result.next, pool, period: entry?.period ?? state.period ?? "", target } }
+  return { cards, next: result.next }
 }
 
 /** 结果概览：几个五星、几个四星（套件与调试用） */

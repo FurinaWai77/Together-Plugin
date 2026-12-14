@@ -9,6 +9,7 @@
  *   - `#清空` 只清点名的那几个字段
  */
 import "./env.mjs"
+import assert from "node:assert/strict"
 import {
   MAX_VALUE,
   PINK_KIND,
@@ -17,7 +18,7 @@ import {
   parsePinkMessage,
   pinkPulls,
 } from "../modules/gacha/parse.js"
-import { createChecker, must, same } from "./_helper.mjs"
+import { createChecker, must } from "./_helper.mjs"
 
 const { check, finish } = createChecker("粉球计算器")
 
@@ -28,14 +29,14 @@ check("连写与空格写法等价", () => {
   const b = parse("#粉球 20 原石 15000 星辉 20")
   must(a.kind === PINK_KIND.pink, `连写应解析成 pink，实际 ${a.kind}`)
   must(b.kind === PINK_KIND.pink, `空格应解析成 pink，实际 ${b.kind}`)
-  same(a.values, { 粉球: 20, 原石: 15000, 星辉: 20 })
-  same(b.values, a.values)
+  assert.deepEqual(a.values, { 粉球: 20, 原石: 15000, 星辉: 20 })
+  assert.deepEqual(b.values, a.values)
 })
 
 check("字段顺序任意，单字段也可", () => {
-  same(parse("#星辉20 粉球5").values, { 星辉: 20, 粉球: 5 })
-  same(parse("#原石 15000").values, { 原石: 15000 })
-  same(parse("#结晶100").values, { 结晶: 100 })
+  assert.deepEqual(parse("#星辉20 粉球5").values, { 星辉: 20, 粉球: 5 })
+  assert.deepEqual(parse("#原石 15000").values, { 原石: 15000 })
+  assert.deepEqual(parse("#结晶100").values, { 结晶: 100 })
 })
 
 check("`#原石<1..12>` 让给 genshin 的月份查询", () => {
@@ -66,9 +67,9 @@ check("重复字段与超上限一律判非法", () => {
 check("清空：只清点名的字段", () => {
   const one = parse("#清空粉球")
   must(one.kind === PINK_KIND.clear, `应解析成 clear，实际 ${one.kind}`)
-  same(one.fields, ["粉球"])
-  same(parse("#清空粉球 原石").fields, ["粉球", "原石"])
-  same(parse("#清空星辉").fields, ["星辉"])
+  assert.deepEqual(one.fields, ["粉球"])
+  assert.deepEqual(parse("#清空粉球 原石").fields, ["粉球", "原石"])
+  assert.deepEqual(parse("#清空星辉").fields, ["星辉"])
   must(parse("#清空粉球 粉球").kind === PINK_KIND.invalid, "清空重复字段应非法")
 })
 
@@ -78,14 +79,14 @@ check("查询命令", () => {
 
 check("覆盖：只改出现的字段", () => {
   const before = { 粉球: 30, 原石: 12000, 结晶: 0, 星辉: 40 }
-  same(mergePink(before, { 粉球: 20 }), { 粉球: 20, 原石: 12000, 结晶: 0, 星辉: 40 })
-  same(mergePink(before, { 原石: 15000, 星辉: 20 }), { 粉球: 30, 原石: 15000, 结晶: 0, 星辉: 20 })
+  assert.deepEqual(mergePink(before, { 粉球: 20 }), { 粉球: 20, 原石: 12000, 结晶: 0, 星辉: 40 })
+  assert.deepEqual(mergePink(before, { 原石: 15000, 星辉: 20 }), { 粉球: 30, 原石: 15000, 结晶: 0, 星辉: 20 })
 })
 
 check("清空：被点名的置 0，其余不动", () => {
   const before = { 粉球: 30, 原石: 12000, 结晶: 0, 星辉: 40 }
-  same(clearPink(before, ["粉球"]), { 粉球: 0, 原石: 12000, 结晶: 0, 星辉: 40 })
-  same(clearPink(before, ["粉球", "原石"]), { 粉球: 0, 原石: 0, 结晶: 0, 星辉: 40 })
+  assert.deepEqual(clearPink(before, ["粉球"]), { 粉球: 0, 原石: 12000, 结晶: 0, 星辉: 40 })
+  assert.deepEqual(clearPink(before, ["粉球", "原石"]), { 粉球: 0, 原石: 0, 结晶: 0, 星辉: 40 })
 })
 
 check("可抽数折算与余数", () => {

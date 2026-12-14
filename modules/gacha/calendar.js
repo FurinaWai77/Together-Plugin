@@ -35,7 +35,7 @@ export function normalizePeriods(poolDetail) {
       from: parsePoolTime(item?.from),
       to: parsePoolTime(item?.to),
     }))
-    .filter(item => item.version && Number.isFinite(item.from) && Number.isFinite(item.to))
+    .filter(item => item.version && Number.isFinite(item.from) && Number.isFinite(item.to) && item.from <= item.to)
     .sort((a, b) => a.from - b.from)
 }
 
@@ -44,24 +44,28 @@ export function normalizePeriods(poolDetail) {
  *
  * @param {{version:string, half:string, from:number, to:number}[]} periods
  * @param {number} now
- * @returns {{version:string, half:string, from:number, to:number}|null}
+ * @returns {{version:string, from:number, to:number}|null}
  */
 export function pickCurrent(periods, now) {
   if (!Array.isArray(periods) || !periods.length) return null
   const covering = periods.find(item => now >= item.from && now <= item.to)
-  if (covering) return covering
-  /** 已经过了最后一条：仍取最后一条，剩余天数会算成 0 */
-  const past = periods.filter(item => item.to < now).at(-1)
-  if (past) return past
-  /** 还没到第一条：取最先开始的那条 */
-  return periods[0]
+  if (!covering) return null
+  // miao 按卡池分上下半，攒抽表按整个版本计算。
+  const rows = periods.filter(item => item.version === covering.version)
+  return {
+    version: covering.version,
+    from: Math.min(...rows.map(row => row.from)),
+    to: Math.max(...rows.map(row => row.to)),
+  }
 }
 
-/** 当前版本还剩几天（向上取整，最少 0） */
+/** 上海时间 04:00 换日，相对 UTC 偏移 8 小时再扣 4 小时。 */
+const gameDay = timestamp => Math.floor((timestamp + 4 * 3_600_000) / DAY_MS)
+
+/** 当前游戏日和截止日都有日常可领，同一天只算一次。 */
 export function remainingDays(period, now) {
-  if (!period) return 0
-  const left = Number(period.to) - Number(now)
-  return left <= 0 ? 0 : Math.ceil(left / DAY_MS)
+  if (!period || now > period.to) return 0
+  return gameDay(period.to) - gameDay(now) + 1
 }
 
 /**

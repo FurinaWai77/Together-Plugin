@@ -55,7 +55,7 @@ export function parseProbabilityMessage(msg) {
   let seenPity = false
   let seenMystic = false
   let seenFate = false
-  let seenTarget = false
+  let targetPool
 
   for (const token of rest.split(/\s+/).filter(Boolean)) {
     /** 抽数：`180` 或 `180抽`，且只能出现一次 */
@@ -104,17 +104,17 @@ export function parseProbabilityMessage(msg) {
 
     const constellation = /^(\d+)命$/.exec(token)
     if (constellation) {
-      if (seenTarget) return { kind: PROB_KIND.invalid }
+      if (targetPool) return { kind: PROB_KIND.invalid }
       target = Number(constellation[1])
-      seenTarget = true
+      targetPool = "角色"
       continue
     }
 
     const refine = /^精(\d+)$/.exec(token)
     if (refine) {
-      if (seenTarget) return { kind: PROB_KIND.invalid }
+      if (targetPool) return { kind: PROB_KIND.invalid }
       target = Number(refine[1])
-      seenTarget = true
+      targetPool = "武器"
       continue
     }
 
@@ -135,6 +135,7 @@ export function parseProbabilityMessage(msg) {
   if (state.fate !== undefined && (state.fate < 0 || state.fate > FATE_MAX)) return { kind: PROB_KIND.invalid }
 
   if (target !== undefined) {
+    if (targetPool !== pool) return { kind: PROB_KIND.invalid }
     if (pool === "角色" && (target < 0 || target > TARGET_CONSTELLATION_MAX)) return { kind: PROB_KIND.invalid }
     if (pool === "武器" && (target < 1 || target > TARGET_REFINE_MAX)) return { kind: PROB_KIND.invalid }
   }
@@ -209,29 +210,27 @@ export function probabilityBoard(parsed) {
       value: percentText(chance),
     })
   }
-  const averageCopies = Math.round(result.average * 100) / 100
+  // 未获得也计入期望，直接用份数减一会让小预算出现负命座。
+  const averageCopies = Math.round(result.average * 10) / 10
   rows.push({
     label: "平均",
     detail: "",
-    value: pool === "角色" ? `${Math.round((averageCopies - 1) * 100) / 100} 命` : `精 ${averageCopies}`,
+    value: averageCopies === 0 && result.average > 0 ? "不足 0.1 份" : `${averageCopies} 份`,
   })
 
-  /** 目标：给了就单独算一行 */
-
-
-  /** 副标题用大白话：抽多少、什么池、之前垫了几抽、上次歪没歪 */
   const parts = [`${parsed.pulls} 抽`, `${pool}池`]
   if (parsed.pity) parts.push(`已垫 ${parsed.pity} 抽`)
-  parts.push(parsed.guaranteed ? "上次已歪，本次必出" : "上次未歪")
+  if (pool === "武器" && parsed.fate === 1) parts.push("下一金必为定轨武器")
+  else parts.push(parsed.guaranteed ? "下一金必为当期 UP" : "小保底")
   if (pool === "角色" && parsed.mystic !== undefined) parts.push(`明光档 ${parsed.mystic}`)
-  if (pool === "武器") parts.push(`定轨 ${parsed.fate ?? 0}`)
+  if (pool === "武器") parts.push(`命定值 ${parsed.fate ?? 0}`)
 
   return {
     title: "抽卡概率",
     subtitle: parts.join(" · "),
     head: ["可获得", "概率"],
     rows,
-    tip: "估算结果，非游戏内保证；角色按未拥有计算，武器按精炼计算",
+    tip: "估算，非游戏内保证。角色按未拥有计算，平均为本次抽到的目标份数。",
     dataVersion: "社区模型",
   }
 }

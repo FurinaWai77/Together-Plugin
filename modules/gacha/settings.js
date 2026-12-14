@@ -24,6 +24,7 @@ export const SETTING_KIND = {
 
 const TRACKS = ["看播", "直播"]
 const AMOUNTS = new Set(FIRST_CHARGE.map(item => item.amount))
+const decimal = token => /^\d+$/.test(token) ? Number(token) : NaN
 
 /**
  * @param {string} msg 完整消息
@@ -47,7 +48,7 @@ export function parseSettingsMessage(msg) {
     }
     /** 给普通用户看的是「已买」，老写法「已氪」也继续认 */
     if (!["已买", "已氪"].includes(tokens[1]) || tokens.length < 3) return { kind: SETTING_KIND.invalid }
-    const amounts = tokens.slice(2).map(Number)
+    const amounts = tokens.slice(2).map(decimal)
     if (amounts.some(n => !AMOUNTS.has(n))) return { kind: SETTING_KIND.invalid }
     if (new Set(amounts).size !== amounts.length) return { kind: SETTING_KIND.invalid }
     return { kind: SETTING_KIND.apply, patch: { 首充: { 已氪: amounts } } }
@@ -62,7 +63,7 @@ export function parseSettingsMessage(msg) {
       return { kind: SETTING_KIND.apply, patch: { 激励: { track, 开: false } } }
     }
     if (action === "开") {
-      const days = tokens.length === 3 ? undefined : Number(tokens[3])
+      const days = tokens.length === 3 ? undefined : decimal(tokens[3])
       if (tokens.length > 4) return { kind: SETTING_KIND.invalid }
       if (days !== undefined && (!Number.isInteger(days) || days < 0 || days > MAX_INCENTIVE_DAYS)) {
         return { kind: SETTING_KIND.invalid }
@@ -74,7 +75,7 @@ export function parseSettingsMessage(msg) {
 
   /** 跨度 1–3 */
   if (tokens[0] === "跨度") {
-    const span = Number(tokens[1])
+    const span = decimal(tokens[1])
     if (tokens.length !== 2 || !Number.isInteger(span) || span < 1 || span > MAX_SPAN) {
       return { kind: SETTING_KIND.invalid }
     }

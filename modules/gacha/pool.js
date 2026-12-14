@@ -2,8 +2,7 @@
  * 十连的卡池数据（读 miao 的 `resources/meta-gs/info/pool.js`）
  *
  * 只做三件事：读当期池、选第 N 个 UP、给出卡面地址。
- * miao 不在场或当期池缺失时返回 null —— 调用方暂停模拟，**不借旧池推进新档**
- * （设计文档 §五.2）。
+ * 空档沿用最近已结束的池，不提前开放未来池。
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -19,10 +18,10 @@ export const metaDir = () => path.join(botRoot(), "plugins", "miao-plugin", "res
 export const poolFile = () => path.join(metaDir(), "info", "pool.js")
 
 /**
- * 常驻五★与三星名单
+ * 常驻名单
  *
  * 卡池文件里只有当期 UP，歪出来的常驻与三星需要自己维护一份；
- * 版本更新时改这里（设计文档 §五.2）。
+ * 版本更新时改这里（设计文档 §五.4）。
  */
 export const STANDARD = {
   /** 常驻五星角色 */
@@ -90,27 +89,27 @@ export async function currentPool(opts = {}) {
     const now = opts.now ?? Date.now()
     const normalized = list
       .map(item => ({ item, from: parsePoolTime(item?.from), to: parsePoolTime(item?.to) }))
-      .filter(row => Number.isFinite(row.from) && Number.isFinite(row.to))
+      .filter(row => Number.isFinite(row.from) && Number.isFinite(row.to) && row.from <= row.to)
 
     /**
      * 原插件没有当期池时会回落到最后一期（`poolArr.find(...) || poolArr.pop()`），
      * 这里照做：先找覆盖当前时间的，找不到就用最近结束的一期。
      */
     const covered = normalized.find(row => now >= row.from && now <= row.to)
-    const fallback = [...normalized].sort((a, b) => a.to - b.to).at(-1)
+    const fallback = normalized.filter(row => row.to < now).sort((a, b) => a.to - b.to).at(-1)
     const entry = covered?.item ?? fallback?.item ?? null
     if (!entry) return null
 
-    const char5 = Array.isArray(entry.char5) ? entry.char5.filter(Boolean) : []
-    const weapon5 = Array.isArray(entry.weapon5) ? entry.weapon5.filter(Boolean) : []
-    if (!char5.length || !weapon5.length) return null
+    // 五星序号是用户选择的目标，不能把空位后的名字往前移。
+    const slots = list => Array.isArray(list) ? list.map(name => typeof name === "string" ? name.trim() : "") : []
+    const names = list => [...new Set(slots(list).filter(Boolean))]
 
     return {
-      period: `${entry.version ?? ""}${entry.half ?? ""}`,
-      char5,
-      char4: Array.isArray(entry.char4) ? entry.char4.filter(Boolean) : [],
-      weapon5,
-      weapon4: Array.isArray(entry.weapon4) ? entry.weapon4.filter(Boolean) : [],
+      period: entry.version && entry.half ? `${entry.version}${entry.half}` : entry.from,
+      char5: slots(entry.char5),
+      char4: names(entry.char4),
+      weapon5: slots(entry.weapon5),
+      weapon4: names(entry.weapon4),
     }
   } catch (err) {
     log("warn", `[Compass][gacha] 读不到当期卡池：${String(err?.message ?? err)}`)

@@ -1,7 +1,7 @@
-/** 离线设计样例，尚未挂载到 apps。明光中间档是社区模型的估计。 */
+/** 概率页与活动祈愿共用的模型。明光中间档是社区模型的估计。 */
 const rules = {
-  角色: { base: .006, soft: 74, step: .06, hard: 90, four: .051 },
-  武器: { base: .007, soft: 63, step: .07, hard: 80, four: .06 },
+  角色: { base: .006, soft: 74, step: .06, hard: 90, four: .051, fourUp: .5 },
+  武器: { base: .007, soft: 63, step: .07, hard: 80, four: .06, fourUp: .75 },
 }
 const light = [.00018, .00018, .08986, 1]
 const lose = light.map(q => (1 - q) / 2)
@@ -45,10 +45,13 @@ export function ten(state, random) {
       let roll = random()
       const { p, hit, captured, ...fields } = outcomes(next).find(row => (roll -= row.p) < 0)
       next = { ...next, ...fields, pity: 0, pity4: next.pity4 + 1 }
-      draws.push({ stars: 5, hit, captured: Boolean(captured) })
+      // 武器未中定轨可能是另一把 UP，也可能是常驻。只有常驻会留下大保底。
+      draws.push({ stars: 5, hit, standard: !hit && fields.guaranteed, captured: Boolean(captured) })
     } else if (++next.pity4 >= 10 || random() < rules[next.pool].four) {
+      const hit = next.guaranteed4 === true || random() < rules[next.pool].fourUp
       next.pity4 = 0
-      draws.push({ stars: 4 })
+      next.guaranteed4 = !hit
+      draws.push({ stars: 4, hit })
     } else draws.push({ stars: 3 })
   }
   return { next, draws }

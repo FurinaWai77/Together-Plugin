@@ -91,8 +91,7 @@ export async function mutateUser(qq, task) {
   const result = await withLock(`gacha:${id}`, async () => {
     const data = readUser(id)
     const value = await task(data)
-    writeUser(id, data)
-    return value
+    return writeUser(id, data) ? value : null
   })
   return result?.ok ? result.value : null
 }

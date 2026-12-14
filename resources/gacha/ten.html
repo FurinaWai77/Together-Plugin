@@ -33,7 +33,9 @@
         <img class="item-shadow" src="{{pluginRes}}gacha/items/shadow-{{card.star}}{{if card.rand}}-{{card.rand}}{{/if}}.png" />
         <img class="item-shadow2" src="{{pluginRes}}gacha/items/bg2.png" />
 
-        {{if card.type === 'weapon'}}
+        {{if !card.art}}
+        <span class="item-name">{{card.name}}</span>
+        {{else if card.type === 'weapon'}}
         <div class="item-weapon-box">
           <span class="item-character-img" style="background-image:url({{card.art}})"></span>
         </div>
@@ -55,7 +57,7 @@
       {{/each}}
     </div>
 
-    <div class="logo">罗盘 {{version}}</div>
+    <div class="logo"><span>估算，非游戏内保证</span><span>罗盘 {{version}}</span></div>
   </div>
 
   <svg viewBox="0 0 302.22 1333.94" height="0" width="0">
