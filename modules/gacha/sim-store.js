@@ -25,7 +25,11 @@ export const simDir = () => path.join(dataDir(), "gacha")
 export const simFile = gid => path.join(simDir(), `${String(gid)}.json`)
 export const emptySim = gid => ({ schema: SIM_SCHEMA, group: String(gid), users: {} })
 
-const shape = value => Boolean(value) && typeof value === "object" && value.schema === SIM_SCHEMA
+const shape = value => value?.schema === SIM_SCHEMA && value.users !== null &&
+  typeof value.users === "object" && !Array.isArray(value.users)
+
+// 首读和发图后的群档合并都不能把暂时读不到的文件当作空群。
+const readGroup = gid => readJsonSafe(simFile(gid), () => emptySim(gid), shape, { throwOnReadError: true })
 
 /** Redis 客户端（框架注入的全局 `redis`） */
 const redisOf = () => {
@@ -58,8 +62,7 @@ export function normalizeUser(raw, now = Date.now()) {
 
 /** 读文件回落里的某个人 */
 function readFileUser(gid, qq, now) {
-  const data = readJsonSafe(simFile(gid), () => emptySim(gid), shape)
-  const users = data.users && typeof data.users === "object" ? data.users : {}
+  const { users } = readGroup(gid)
   // 过期时间只在文件内使用。旧档没有时间戳，等本人下次成功写入再开始计时。
   const { expiresAt, ...user } = users[String(qq)] ?? {}
   if (Number.isFinite(expiresAt) && now >= expiresAt) return emptyUser(now)
@@ -69,10 +72,8 @@ function readFileUser(gid, qq, now) {
 /** 写文件回落里的某个人（读改写，持群级锁） */
 async function writeFileUser(gid, qq, value, now) {
   const result = await withLock(`gacha-sim:${gid}`, async () => {
-    const data = readJsonSafe(simFile(gid), () => emptySim(gid), shape)
-    data.schema = SIM_SCHEMA
+    const data = readGroup(gid)
     data.group = String(gid)
-    data.users = data.users && typeof data.users === "object" ? data.users : {}
     data.users[String(qq)] = { ...value, expiresAt: now + SIM_TTL_SECONDS * 1000 }
     return writeJsonAtomic(simFile(String(gid)), data) ? value : null
   })

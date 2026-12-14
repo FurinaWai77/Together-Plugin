@@ -122,6 +122,8 @@
 
 写入统一走 `components/json-file.js`：群级锁串行（10s 超时）、`*.tmp` → fsync → rename、坏文件改名 `*.broken-<时间戳>` 后重建。
 
+抽卡的群档和个人预设读取启用 `throwOnReadError`。文件临时不可读或坏档无法改名时停止操作，避免把空档写回原文件。
+
 - `withLock` 的**超时不会释放锁**：抢到锁的任务还在跑，提前放掉等于没锁。超时只让调用方拿到 `lock-timeout`
 - 任务体抛错归 `task-failed` 并把原始错误带出来，业务层据此区分「真 bug」与「业务拒绝」
 - `mutateCoop` 的任务体返回 `{ data, result }`，**只有 `result.changed` 为真才落盘**（只读操作不该产生文件）
