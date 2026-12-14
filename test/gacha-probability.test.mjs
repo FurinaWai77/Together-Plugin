@@ -6,20 +6,20 @@
  *   - 默认角色、零垫、小保底、**明光未知**（按长期分布加权）
  *   - 明光只对角色、命定只对武器，给错池别直接判非法
  *   - 抽数 1–1500、垫抽角色 0–89 / 武器 0–79
- *   - 目标命座 = 需要 k+1 份；分档门槛是 10/25/50/75/90%
+ *   - 目标 k 命需要 k+1 份；平均行直接展示目标份数的期望
  */
 import "./env.mjs"
+import assert from "node:assert/strict"
 import {
   MAX_PULLS,
   PROB_KIND,
-  THRESHOLDS,
   parseProbabilityMessage,
   percentText,
   probabilityBoard,
   stateOf,
   tierText,
 } from "../modules/gacha/probability.js"
-import { createChecker, must, same } from "./_helper.mjs"
+import { createChecker, must } from "./_helper.mjs"
 
 const { check, finish } = createChecker("抽卡概率")
 
@@ -49,6 +49,10 @@ check("参数：垫抽、大保底、明光、命定、目标", () => {
 check("池别与专属参数必须匹配", () => {
   must(parse("#抽卡概率 180 武器 明光1").kind === PROB_KIND.invalid, "武器不能带明光")
   must(parse("#抽卡概率 180 命定1").kind === PROB_KIND.invalid, "角色不能带命定")
+  for (const input of ["角色 精2", "精2", "武器 2命", "2命 武器"]) {
+    must(parse(`#抽卡概率 180 ${input}`).kind === PROB_KIND.invalid, `目标与池别不符：${input}`)
+  }
+  must(parse("#抽卡概率 180 精2 武器").target === 2, "池别可写在目标之后")
 })
 
 check("范围：抽数、垫抽、明光、目标", () => {
@@ -56,10 +60,10 @@ check("范围：抽数、垫抽、明光、目标", () => {
   for (const msg of [
     "#抽卡概率 0",
     "#抽卡概率 1501",
-    "#抽卡概率 180 垫89 1命", // 角色垫抽本身合法，这里靠「1命」也合法，用单独用例测越界
-  ].slice(0, 2)) {
+  ]) {
     must(parse(msg).kind === PROB_KIND.invalid, `「${msg}」应判非法`)
   }
+  must(parse("#抽卡概率 180 垫89 1命").kind === PROB_KIND.probability, "角色垫 89 合法")
   must(parse("#抽卡概率 180 垫90").kind === PROB_KIND.invalid, "角色垫 90 越界")
   must(parse("#抽卡概率 180 武器 垫80").kind === PROB_KIND.invalid, "武器垫 80 越界")
   must(parse("#抽卡概率 180 明光4").kind === PROB_KIND.invalid, "明光 4 越界")
@@ -99,7 +103,7 @@ check("份数折算：角色 k 份 = k−1 命，武器 k 份 = 精 k", () => {
 check("180 抽角色：一行一个命座，右列是拿到它的概率", () => {
   const board = probabilityBoard(parse("#抽卡概率 180"))
   /** 0–6 命 + 平均；0 命意为「至少 1 个」 */
-  same(board.rows.map(row => row.label), [
+  assert.deepEqual(board.rows.map(row => row.label), [
     "0 命",
     "1 命",
     "2 命",
@@ -109,7 +113,7 @@ check("180 抽角色：一行一个命座，右列是拿到它的概率", () => 
     "6 命",
     "平均",
   ])
-  same(board.rows.map(row => row.value), ["100%", "52.6%", "10.5%", "1.2%", "0.1%", "0%", "0%", "0.64 命"])
+  assert.deepEqual(board.rows.map(row => row.value), ["100%", "52.6%", "10.5%", "1.2%", "0.1%", "0%", "0%", "1.6 份"])
   must(board.rows.at(-1).label === "平均", "最后一行应为平均")
 })
 
@@ -126,9 +130,26 @@ check("设了目标：只在对应命座那行加「（目标）」", () => {
 check("武器池：按精炼分行", () => {
   const board = probabilityBoard(parse("#抽卡概率 180 武器"))
   must(board.subtitle.includes("武器池"), "副标题应标武器池")
-  same(board.rows.slice(0, 5).map(row => row.label), ["精 1", "精 2", "精 3", "精 4", "精 5"])
-  const average = board.rows.at(-1)
-  must(/^精 [\d.]+$/.test(average.value), `平均行应为精炼，实际 ${average.value}`)
+  assert.deepEqual(board.rows.slice(0, 5).map(row => row.label), ["精 1", "精 2", "精 3", "精 4", "精 5"])
+  assert.deepEqual(board.rows.at(-1).value, "1.7 份")
+})
+
+check("平均显示期望份数，少量抽数不显示负命座，超过满命不截断", () => {
+  const average = args => probabilityBoard(parse(`#抽卡概率 ${args}`)).rows.at(-1).value
+  assert.deepEqual(average("1"), "不足 0.1 份")
+  assert.deepEqual(average("1 垫89 大保底"), "1 份")
+  assert.deepEqual(average("1500"), "16.2 份")
+})
+
+check("下一金的保证要区分武器大保底和定轨", () => {
+  const board = args => probabilityBoard(parse(`#抽卡概率 1 武器 垫79 ${args}`))
+  const guaranteed = board("大保底")
+  const fate = board("命定1")
+  must(guaranteed.subtitle.includes("下一金必为当期 UP"), "大保底只保证两把 UP 中的一把")
+  assert.deepEqual(guaranteed.rows[0].value, "50%")
+  must(fate.subtitle.includes("下一金必为定轨武器"), "命定 1 才保证目标")
+  assert.deepEqual(fate.rows[0].value, "100%")
+  must(fate.tip.includes("估算，非游戏内保证"), "保留估算说明")
 })
 
 await finish()

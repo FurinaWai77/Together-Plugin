@@ -68,7 +68,7 @@ const HELP_DESC = {
   gachaSave: "各版本能攒多少抽",
   gachaSaveSettings: "查看或修改攒抽设置",
   gachaProbability: "按抽数与保底算目标概率",
-  gachaTen: "模拟十连，可选武器或常驻",
+  gachaTen: "#武器十连、#常驻十连。活动四星歪后下次必 UP",
   gachaPink: "记录粉球四项并出图",
   gachaPinkClear: "清空点名的字段",
   gachaPinkQuery: "查看已记录的数量",

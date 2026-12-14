@@ -22,7 +22,7 @@
 
 两个业务模块（coop / route）互不 import，跨模块数据一律经 `apps/` 传。
 
-`modules/gacha/` 是 0.11.0 的抽卡模块：粉球、攒抽、抽卡概率、模拟十连已挂载（`apps/gacha.js` + 9 条命令 + 用户预设 `data/gacha/users/<qq>.json`）；十连的**次数与保底状态存 Redis**（`Yz:Compass:gacha:<gid>:<qq>`，14 天过期，Redis 不在场时回落 `data/gacha/<gid>.json`）；`rules.js` 是版本收入表（当前只收录到 7.3），`model.js` 是**离线概率模型**，`pool.js` 读 miao 的当期卡池。
+`modules/gacha/` 是 0.11.1 的抽卡模块：粉球、攒抽、抽卡概率、模拟十连已挂载（`apps/gacha.js` + 9 条命令 + 用户预设 `data/gacha/users/<qq>.json`）；十连的**次数与保底状态存 Redis**（`Yz:Compass:gacha:<gid>:<qq>`，14 天过期，Redis 不在场时回落 `data/gacha/<gid>.json`）；`rules.js` 是版本收入表（当前只收录到 7.3），`model.js` 是**离线概率模型**，`pool.js` 读 miao 的当期卡池。活动四星按 `guaranteed4` 单独保底，定轨按期次和名称识别。
 
 `modules/route/` 是唯一**完全无状态**的业务模块：不读也不写 `data/`、不挂定时任务、不 import 其它模块，词条表是代码里的常量。
 
@@ -121,6 +121,8 @@
 ## 数据
 
 写入统一走 `components/json-file.js`：群级锁串行（10s 超时）、`*.tmp` → fsync → rename、坏文件改名 `*.broken-<时间戳>` 后重建。
+
+抽卡的群档和个人预设读取启用 `throwOnReadError`。文件临时不可读或坏档无法改名时停止操作，避免把空档写回原文件。
 
 - `withLock` 的**超时不会释放锁**：抢到锁的任务还在跑，提前放掉等于没锁。超时只让调用方拿到 `lock-timeout`
 - 任务体抛错归 `task-failed` 并把原始错误带出来，业务层据此区分「真 bug」与「业务拒绝」

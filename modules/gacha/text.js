@@ -19,5 +19,6 @@ export function pinkQueryText(values, now = Date.now()) {
     `粉球 ${pulls.粉球} 个 · 原石 ${stones} · 结晶 ${crystals} · 星辉 ${starglitter} 个`,
     `可抽 ${pulls.total} 次（粉球 ${pulls.粉球} + 原石 ${pulls.fromStone} + 星辉 ${pulls.fromStarglitter}）`,
     `更新于 ${when}`,
+    "按已记录的数量估算，非游戏内保证。",
   ].join("\n")
 }

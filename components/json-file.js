@@ -101,14 +101,16 @@ function quarantine(file) {
  * @param file 绝对路径
  * @param makeEmpty 返回空结构（坏文件与不存在都走它）
  * @param shape 可选的形状校验（返回 false 视为不认识，按坏文件处理）
+ * @param options.throwOnReadError 读取或隔离失败时中止，避免把空档写回已有文件
  */
-export function readJsonSafe(file, makeEmpty, shape = null) {
+export function readJsonSafe(file, makeEmpty, shape = null, { throwOnReadError = false } = {}) {
   let raw
   try {
     raw = fs.readFileSync(file, "utf8")
   } catch (err) {
     if (err?.code === "ENOENT") return makeEmpty()
     log("error", `[Compass] 读文件失败（${file}）：${String(err?.message ?? err)}`)
+    if (throwOnReadError) throw err
     return makeEmpty()
   }
   try {
@@ -117,6 +119,10 @@ export function readJsonSafe(file, makeEmpty, shape = null) {
     return parsed
   } catch (err) {
     const moved = quarantine(file)
+    if (!moved && throwOnReadError) {
+      log("error", `[Compass] 数据文件损坏且无法改名留存，已停止读写：${file}`)
+      throw err
+    }
     log(
       "error",
       `[Compass] 数据文件损坏，已重建：${file}${moved ? `（原文件改名为 ${path.basename(moved)}）` : ""}：${String(err?.message ?? err)}`,

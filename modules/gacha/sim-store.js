@@ -5,8 +5,8 @@
  * - 值：`{ day, count, state: { 角色?: {...}, 武器?: {...}, 常驻?: {...} } }`
  * - `day` 不等于今天（04:00 换日）时，读出来就把 `count` 归零，保底状态保留
  *
- * Redis 不可用时回落到 `data/gacha/<gid>.json`（套件与无 Redis 的独立 checkout）。
- * 两条路的语义完全一致，调用方只认 `readTenState` / `mutateTenState`。
+ * 仅在框架没有提供 Redis 客户端时使用 `data/gacha/<gid>.json`。
+ * 已有客户端时不混用旧文件，否则一次连接中断就可能让同一份保底重复兑现。
  */
 import path from "node:path"
 import { dataDir } from "../../components/config.js"
@@ -25,7 +25,11 @@ export const simDir = () => path.join(dataDir(), "gacha")
 export const simFile = gid => path.join(simDir(), `${String(gid)}.json`)
 export const emptySim = gid => ({ schema: SIM_SCHEMA, group: String(gid), users: {} })
 
-const shape = value => Boolean(value) && typeof value === "object" && value.schema === SIM_SCHEMA
+const shape = value => value?.schema === SIM_SCHEMA && value.users !== null &&
+  typeof value.users === "object" && !Array.isArray(value.users)
+
+// 首读和发图后的群档合并都不能把暂时读不到的文件当作空群。
+const readGroup = gid => readJsonSafe(simFile(gid), () => emptySim(gid), shape, { throwOnReadError: true })
 
 /** Redis 客户端（框架注入的全局 `redis`） */
 const redisOf = () => {
@@ -58,45 +62,34 @@ export function normalizeUser(raw, now = Date.now()) {
 
 /** 读文件回落里的某个人 */
 function readFileUser(gid, qq, now) {
-  const data = readJsonSafe(simFile(gid), () => emptySim(gid), shape)
-  const users = data.users && typeof data.users === "object" ? data.users : {}
-  return normalizeUser(users[String(qq)], now)
+  const { users } = readGroup(gid)
+  // 过期时间只在文件内使用。旧档没有时间戳，等本人下次成功写入再开始计时。
+  const { expiresAt, ...user } = users[String(qq)] ?? {}
+  if (Number.isFinite(expiresAt) && now >= expiresAt) return emptyUser(now)
+  return normalizeUser(user, now)
 }
 
 /** 写文件回落里的某个人（读改写，持群级锁） */
-async function writeFileUser(gid, qq, value) {
+async function writeFileUser(gid, qq, value, now) {
   const result = await withLock(`gacha-sim:${gid}`, async () => {
-    const data = readJsonSafe(simFile(gid), () => emptySim(gid), shape)
-    data.schema = SIM_SCHEMA
+    const data = readGroup(gid)
     data.group = String(gid)
-    data.users = data.users && typeof data.users === "object" ? data.users : {}
-    data.users[String(qq)] = value
-    writeJsonAtomic(simFile(String(gid)), data)
-    return value
+    data.users[String(qq)] = { ...value, expiresAt: now + SIM_TTL_SECONDS * 1000 }
+    return writeJsonAtomic(simFile(String(gid)), data) ? value : null
   })
   return result?.ok ? result.value : null
 }
 
-/**
- * 读某人今天的状态
- *
- * Redis 有就用 Redis，读不到再试文件；两边都没有就返回空状态。
- */
+/** 过期的键从空档开始；读失败要在出图前中止。 */
 export async function readTenState(gid, qq, now = Date.now()) {
   const id = String(gid ?? "").trim()
   const user = String(qq ?? "").trim()
   if (!id || !user) return emptyUser(now)
 
   const redis = redisOf()
-  if (redis) {
-    try {
-      const raw = await redis.get(tenKey(id, user))
-      if (raw) return normalizeUser(typeof raw === "string" ? JSON.parse(raw) : raw, now)
-    } catch {
-      /** Redis 读失败就退到文件 */
-    }
-  }
-  return readFileUser(id, user, now)
+  if (!redis) return readFileUser(id, user, now)
+  const raw = await redis.get(tenKey(id, user))
+  return normalizeUser(typeof raw === "string" ? JSON.parse(raw) : raw, now)
 }
 
 /** 写回（Redis 14 天过期；不在场时写文件） */
@@ -107,23 +100,16 @@ export async function writeTenState(gid, qq, value, now = Date.now()) {
   const data = normalizeUser(value, now)
 
   const redis = redisOf()
-  if (redis) {
-    try {
-      await redis.setEx(tenKey(id, user), SIM_TTL_SECONDS, JSON.stringify(data))
-      return data
-    } catch {
-      /** Redis 写失败也退到文件，别把这次改动丢了 */
-    }
+  if (!redis) return writeFileUser(id, user, data, now)
+  try {
+    await redis.setEx(tenKey(id, user), SIM_TTL_SECONDS, JSON.stringify(data))
+    return data
+  } catch {
+    return null
   }
-  return writeFileUser(id, user, data)
 }
 
-/**
- * 读 → 改 → 写
- *
- * 同一个人连发两条时，Redis 单键读写足够；文件回落走群级锁。
- * 失败返回 `null`（调用方按「这次没改」处理）。
- */
+/** 读失败抛出异常，写失败返回 `null`。同人的并发控制由命令入口负责。 */
 export async function mutateTenState(gid, qq, task, now = Date.now()) {
   const current = await readTenState(gid, qq, now)
   const next = await task({ ...current, state: { ...current.state } })
@@ -148,6 +134,6 @@ export function stateOf(state, pool) {
   return pool === "常驻"
     ? { pool, pity: 0, pity4: 0 }
     : pool === "武器"
-      ? { pool, pity: 0, pity4: 0, fate: 0, guaranteed: false }
-      : { pool, pity: 0, pity4: 0, c: 0, guaranteed: false }
+      ? { pool, pity: 0, pity4: 0, fate: 0, guaranteed: false, guaranteed4: false }
+      : { pool, pity: 0, pity4: 0, c: 0, guaranteed: false, guaranteed4: false }
 }

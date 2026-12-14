@@ -1,6 +1,6 @@
 {
   "name": "compass-plugin",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "罗盘 · 联机 / 路线 / 抽卡",
   "type": "module",
   "main": "index.js",

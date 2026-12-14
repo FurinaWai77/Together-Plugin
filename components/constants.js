@@ -25,8 +25,8 @@ export const PLUGIN_DSC = "联机组队、路线查询、抽卡模拟"
  *   miao 查询类 50、Atlas 兜底 `^#(.+)$` 10000
  *
  * 取 -200000 而不是「刚好压过 -100000」的 -100001：留一档余量，
- * 免得上游哪天再把 Meta 往前挪。**我们全部正则都是 `^#…$` 整串锚定**，
- * 压到最前也不会误吃别人的命令；模块关闭时仍 `return false` 放行。
+ * 免得上游哪天再把 Meta 往前挪。十连可省略 `#`，原石月份查询让行。
+ * 模块关闭时仍 `return false` 放行。
  */
 export const PRIORITY = -200000
 
@@ -366,7 +366,7 @@ export const COMMANDS = [
   {
     key: "gachaTen",
     module: "gacha",
-    cmd: "#十连 [武器|常驻]",
+    cmd: "#十连 / #十连2",
     app: "gacha",
     who: "所有人",
     out: "图",
@@ -374,7 +374,7 @@ export const COMMANDS = [
     help: false,
     /** 与 genshin 插件一致：`武器` / `常驻` / `2` 可出现在「十连」两侧任意位置 */
     reg: /^#?(?:角色|武器|池|常驻|[12])*十连(?:角色|武器|池|常驻|[12])*$/,
-    desc: "模拟十连，缺省角色池第 1 个 UP；每天限次",
+    desc: "默认角色池 1，也可用 #武器十连、#常驻十连",
   },
   {
     key: "gachaPinkClear",

@@ -4,7 +4,7 @@
  * 只存两段：`pink`（粉球四项）与 `save`（攒抽设置）。按 QQ 存、**跨群通用**
  * ——攒抽与粉球都是个人账，与群无关（设计文档 §七.4）。
  *
- * 出厂默认不落盘：`readUser()` 读不到文件时返回 `defaultGacha()` 的副本，
+ * 出厂默认不落盘：文件不存在时返回 `defaultGacha()` 的副本，暂时不可读时中止，
  * 只有真正改过才写盘，避免每个用过的号都留一个空文件。
  */
 import path from "node:path"
@@ -72,7 +72,7 @@ function normalize(data) {
 export function readUser(qq) {
   const id = String(qq ?? "").trim()
   if (!id) return defaultGacha()
-  return normalize(readJsonSafe(userFile(id), defaultGacha, shape))
+  return normalize(readJsonSafe(userFile(id), defaultGacha, shape, { throwOnReadError: true }))
 }
 
 export function writeUser(qq, data) {
@@ -91,8 +91,7 @@ export async function mutateUser(qq, task) {
   const result = await withLock(`gacha:${id}`, async () => {
     const data = readUser(id)
     const value = await task(data)
-    writeUser(id, data)
-    return value
+    return writeUser(id, data) ? value : null
   })
   return result?.ok ? result.value : null
 }

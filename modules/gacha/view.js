@@ -44,7 +44,7 @@ export function pinkData(values, now = Date.now()) {
       },
     ],
     updatedAt: formatDateTime(Number(values?.updatedAt) || now),
-    tip: "星辉按每 5 个兑换 1 抽计入；兑换后请更新记录",
+    tip: "按记录估算，非游戏内保证。每 5 个星辉折算 1 抽，兑换后请更新记录。",
   }
 }
 /**
@@ -52,10 +52,11 @@ export function pinkData(values, now = Date.now()) {
  *
  * @param {{columns: object[], rows: object[], incentives: object[]}} table `saveTable()` 的结果
  * @param {string} currentVersion 当前版本号（列头标「余 N 天」用）
+ * @param {boolean} [fallback] 无法确定当前版本时只展示参考值
  */
-export function saveData(table, currentVersion) {
+export function saveData(table, currentVersion, fallback = !Object.hasOwn(VERSIONS, currentVersion)) {
   const columns = table.columns.map(({ name, days }) => ({
-    label: name === currentVersion ? `${name}（还剩 ${days} 天）` : name,
+    label: !fallback && name === currentVersion ? `${name}（还剩 ${days} 天）` : name,
   }))
 
   /** 数值列右对齐、小数点对齐：统一补成字符串，模板只负责 text-align */
@@ -64,12 +65,14 @@ export function saveData(table, currentVersion) {
 
   return {
     title: "各版本可攒抽数",
-    subtitle: `按 ${DATA_VERSION} 版本的数据估算 · 单位：抽`,
+    subtitle: fallback
+      ? `暂无当期数据，按 ${DATA_VERSION} 整版估算 · 单位：抽`
+      : `数据版本 ${DATA_VERSION} · 单位：抽`,
     columns,
     rows,
     incentives,
     dataVersion: DATA_VERSION,
-    tip: "结果为估算，非游戏内保证；星尘按每月 5 抽计入；激励单列，不计入上方四行",
+    tip: "估算，非游戏内保证。每日委托和小月卡按剩余天数算，活动等固定奖励按整版未领估算。星尘按每版兑换 5 抽计，激励单列。",
   }
 }
 
@@ -79,11 +82,13 @@ export function saveData(table, currentVersion) {
  * 明细固定用「大小月卡」档展示：它包含月卡与纪行，最能说明钱从哪来。
  *
  * @param {object} save
- * @param {{version: string, days: number}} current
+ * @param {{version: string, days: number, fallback?: boolean}} current
  */
 export function settingsData(save, current) {
-  const version = VERSIONS[current.version] ?? VERSIONS[DATA_VERSION]
-  const days = Math.min(Number(current.days) || version.days, version.days)
+  const fallback = current.fallback || !Object.hasOwn(VERSIONS, current.version)
+  const version = VERSIONS[fallback ? DATA_VERSION : current.version]
+  const days = fallback ? version.days : Math.min(Math.max(Number(current.days) || 0, 0), version.days)
+  const period = fallback ? `暂无当期数据，按 ${DATA_VERSION} 整版估算` : `${current.version} 版本（剩余 ${days} 天）`
   const tier = TIERS.find(item => item.key === "both")
   const items = tierBreakdown(version, days, tier).map(item => ({
     label: item.label,
@@ -94,7 +99,7 @@ export function settingsData(save, current) {
   return {
     title: "攒抽计算说明",
     summary: settingsSummary(save),
-    detailTitle: `${current.version} 版本（剩余 ${days} 天）· ${tier.label} 的明细`,
+    detailTitle: `${period} · ${tier.label} 的明细`,
     items,
     commands: [
       "#攒抽设置 首充 已买 6480",
@@ -106,7 +111,7 @@ export function settingsData(save, current) {
       "#攒抽设置 重置",
     ],
     dataVersion: DATA_VERSION,
-    tip: "仅影响本人记录；星尘按每月 5 抽计入，不读取实际余额",
+    tip: "估算，非游戏内保证。活动等固定奖励按整版未领估算，星尘按每版兑换 5 抽计，不读取实际余额。",
   }
 }
 

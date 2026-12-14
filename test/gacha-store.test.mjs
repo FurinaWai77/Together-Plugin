@@ -5,6 +5,7 @@
  * 另外钉一下 `pinkData` 的形状 —— 模板取不到字段会渲染成空白，比抛错更难发现。
  */
 import "./env.mjs"
+import assert from "node:assert/strict"
 import fs from "node:fs"
 import {
   GACHA_SCHEMA,
@@ -15,7 +16,7 @@ import {
   writeUser,
 } from "../modules/gacha/store.js"
 import { pinkData } from "../modules/gacha/view.js"
-import { createChecker, must, same } from "./_helper.mjs"
+import { createChecker, must } from "./_helper.mjs"
 
 const { check, finish } = createChecker("抽卡预设")
 
@@ -28,10 +29,26 @@ check("没记录过时返回出厂值，且不写盘", () => {
   clean()
   const data = readUser(QQ)
   must(data.schema === GACHA_SCHEMA, "schema 不对")
-  same(data.pink, { 粉球: 0, 原石: 0, 结晶: 0, 星辉: 0, updatedAt: 0 })
+  assert.deepEqual(data.pink, { 粉球: 0, 原石: 0, 结晶: 0, 星辉: 0, updatedAt: 0 })
   must(data.save.跨度 === 3, "默认跨度应为 3")
   must(data.save.激励.看播.天数 === 5 && data.save.激励.直播.天数 === 20, "激励默认天数不对")
   must(!fs.existsSync(userFile(QQ)), "只读不该落盘")
+})
+
+await check("文件写入失败时不把预设当作已保存", async () => {
+  clean()
+  const tmp = `${userFile(QQ)}.${process.pid}.tmp`
+  fs.mkdirSync(tmp, { recursive: true })
+  try {
+    const result = await mutateUser(QQ, data => {
+      data.pink.原石 = 160
+      return data.pink
+    })
+    assert.equal(result, null)
+    assert.equal(readUser(QQ).pink.原石, 0)
+  } finally {
+    fs.rmdirSync(tmp)
+  }
 })
 
 check("写一次之后能读回来", () => {
@@ -100,6 +117,7 @@ check("粉球图的 view model 字段齐全", () => {
   must(withRemainder.rows[1].note === "", "150+10 应整除，不该有零头")
   must(withRemainder.rows[2].note === "剩余 2 个", `星辉零头应显示，实际「${withRemainder.rows[2].note}」`)
   must(Boolean(data.updatedAt) && Boolean(data.tip), "更新时间与页脚提示不能为空")
+  assert.match(data.tip, /估算，非游戏内保证/)
 })
 
 check("出厂值与默认常量一致", () => {

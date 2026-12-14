@@ -1,8 +1,12 @@
 import "./env.mjs"
-import { createChecker } from "./_helper.mjs"
+import { createChecker, installFrameworkStubs, makeEvent } from "./_helper.mjs"
 import assert from "node:assert/strict"
 import { stationary, outcomes, probability, selectBanner, ten, plan, fiveRate } from "../modules/gacha/model.js"
-import { classify, requestTen } from "./gacha-contract.mjs"
+import { config } from "../components/config.js"
+import { readUser } from "../modules/gacha/store.js"
+
+const sent = installFrameworkStubs()
+const { CompassGacha } = await import("../apps/gacha.js")
 
 const { check, finish } = createChecker("抽卡设计验收")
 const char = { pool: "角色", pity: 0, pity4: 0, c: 0, guaranteed: false }
@@ -58,7 +62,7 @@ check("网页固定 10% 样例与模型返还分开计算", () => {
   const budget = plan({ futureGems: 23590, futureWishes: 25 })
   assert.equal(budget.total, 172)
   assert.equal(budget.total + Math.floor(budget.total * .1), 189)
-  assert.notEqual(budget.refund, 17)
+  assert.equal(budget.refund, 13)
 })
 
 check("两池同预算、同状态、同结果，模型失败保留预算", () => {
@@ -71,38 +75,70 @@ check("两池同预算、同状态、同结果，模型失败保留预算", () =
     { shop: 0, owned: 10, future: 0, total: 10, result: null })
 })
 
-check("离线命令按设计分流，关闭时全部让行", () => {
-  for (const [msg, expected] of [
-    ["#攒抽", "攒抽"], ["#攒抽设置", "攒抽设置"], ["#攒抽设置 跨度 2", "攒抽设置"],
-    ["#十连", "ten"], ["#十连角色1", "ten"], ["#十连武器2", "ten"], ["#十连2", "ten"],
-    /** 0.11.0：武器 / 常驻 / 池 可以写在两侧，也可以不带 # */
-    ["#武器十连", "ten"], ["#常驻十连", "ten"], ["#十连常驻", "ten"], ["十连", "ten"], ["#十连武器", "ten"],
-    ["#抽卡概率 180", "抽卡概率"], ["#抽卡概率", true],
-  ]) {
-    assert.equal(classify(msg, true), expected, msg)
-    assert.equal(classify(msg, false), false)
+/** 与框架相同，使用插件自己注册的规则和对应 handler。 */
+const app = new CompassGacha()
+const handler = msg => app.rule.find(rule => new RegExp(rule.reg).test(msg))?.fnc
+async function dispatch(msg) {
+  app.e = makeEvent({ msg })
+  app.e.runtime = { render: async () => Buffer.from("sample") }
+  return app[handler(msg)]()
+}
+
+await check("实际抽卡入口分流，关闭时全部让行", async () => {
+  const enabled = config.gacha.enabled
+  config.gacha.enabled = false
+  try {
+    for (const [fn, messages] of [
+      ["gachaSave", ["#攒抽"]],
+      ["gachaSaveSettings", ["#攒抽设置", "#攒抽设置 跨度 2"]],
+      ["gachaTen", ["#十连", "#十连角色1", "#十连武器2", "#十连2", "#武器十连", "#常驻十连", "#十连常驻", "十连", "#十连武器"]],
+      ["gachaProbability", ["#抽卡概率 180", "#抽卡概率"]],
+    ]) {
+      for (const msg of messages) {
+        assert.equal(handler(msg), fn, msg)
+        assert.equal(await dispatch(msg), false, msg)
+      }
+    }
+    assert.equal(sent.length, 0)
+  } finally {
+    config.gacha.enabled = enabled
   }
   for (const msg of ["#单抽3", "#单卡", "#十奖", "##十连", "#百连", "#定轨", "#抽奖", "#抽卡记录",
     "#十连 角色1", "#十连武器3", "#攒抽设置项", "#攒抽记录", "#攒抽 2"]) {
-    for (const enabled of [false, true]) assert.equal(classify(msg, enabled), false)
+    assert.equal(handler(msg), undefined, msg)
   }
 })
 
-await check("最后一次并发请求只发一图、只扣一次、只推进十抽", async () => {
-  const account = { key: "g/u", remaining: 1, state: char }
-  let images = 0
-  const send = async draws => { assert.equal(draws.length, 10); images++; return true }
-  const run = () => requestTen(account, send, () => .99)
-  assert.deepEqual(await Promise.all([run(), run()]), [true, false])
-  assert.deepEqual([images, account.remaining, account.state.pity], [1, 0, 10])
+await check("参数冲突不出图，裸月份让行，记录原石保留原有粉球", async () => {
+  for (const msg of ["#十连12", "#武器十连角色", "#抽卡概率", "#抽卡概率 180 精2", "#攒抽设置 跨度 4", "#粉球2 粉球3"]) {
+    assert.equal(await dispatch(msg), true, msg)
+  }
+  assert.equal(await dispatch("#原石3"), false)
+  assert.equal(sent.length, 0)
+  await dispatch("#粉球30 星辉40")
+  await dispatch("#原石15000")
+  assert.equal(readUser(app.userId).pink.粉球, 30)
+  assert.equal(readUser(app.userId).pink.原石, 15000)
+  await dispatch("#清空星辉")
+  assert.equal(readUser(app.userId).pink.星辉, 0)
+  assert.equal(readUser(app.userId).pink.原石, 15000)
+  assert.equal(sent.length, 3)
+  await dispatch("#我的粉球")
+  assert.match(sent[3], /可抽 123 次/)
+  assert.match(sent[3], /估算，非游戏内保证/)
 })
 
-await check("发送失败，次数和保底不动，允许再次请求", async () => {
-  const account = { key: "g/u", remaining: 1, state: char }
-  assert.equal(await requestTen(account, async () => false, () => .99), false)
-  assert.equal(account.state, char)
-  assert.equal(account.remaining, 1)
-  assert.ok(await requestTen(account, async () => true, () => .99))
+await check("概率页和设置页均经过真实命令入口，设置修改后查看", async () => {
+  sent.length = 0
+  await dispatch("#抽卡概率 180 2命")
+  assert.equal(sent[0][0].type, "image")
+  await dispatch("#攒抽设置 跨度 2")
+  assert.equal(typeof sent[1], "string")
+  assert.equal(readUser(app.userId).save.跨度, 2)
+  await dispatch("#攒抽设置")
+  assert.equal(sent[2][0].type, "image")
+  await dispatch("#攒抽")
+  assert.equal(sent[3][0].type, "image")
 })
 
 await finish()

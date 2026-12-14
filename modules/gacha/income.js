@@ -6,7 +6,7 @@
  *
  * `now` 与「当前版本剩余天数」都由调用方注入，套件才能钉死用例。
  */
-import { FIRST_CHARGE, FIRST_CHARGE_TOTAL, INCENTIVE, MAX_INCENTIVE_DAYS, VERSIONS } from "./rules.js"
+import { DATA_VERSION, FIRST_CHARGE, FIRST_CHARGE_TOTAL, INCENTIVE, MAX_INCENTIVE_DAYS, VERSION_ORDER, VERSIONS } from "./rules.js"
 
 /** 一抽的价格 */
 export const GEMS_PER_PULL = 160
@@ -36,19 +36,7 @@ export const toPullsText = gems => {
  * @param {object} tier `TIERS` 里的一条
  */
 export function tierGems(version, days, tier) {
-  const span = Math.max(0, Math.min(Number(days) || 0, Number(version.days) || 0))
-  let gems =
-    version.每日 * span +
-    version.活动 +
-    version.深渊 * version.深渊期数 +
-    version.剧诗 * version.剧诗期数 +
-    version.危战 +
-    version.补偿 +
-    version.前瞻
-  /** 月卡单次上限 90 天，与游戏内一致 */
-  if (tier.monthCard) gems += version.月卡 * Math.min(span, 90)
-  if (tier.battlePass) gems += version.纪行
-  return gems
+  return tierBreakdown(version, days, tier).reduce((total, item) => total + item.gems, 0)
 }
 
 /**
@@ -90,14 +78,13 @@ export function incentiveGems(track, days) {
  */
 export function saveTable({ currentVersion, remainingDays, save }) {
   const span = Math.max(1, Math.min(Number(save?.跨度) || 3, 3))
-  const order = Object.keys(VERSIONS)
-  const start = Math.max(0, order.indexOf(String(currentVersion)))
-  const versions = order.slice(start, start + span)
+  const start = VERSION_ORDER.indexOf(String(currentVersion))
+  const versions = start < 0 ? [DATA_VERSION] : VERSION_ORDER.slice(start, start + span)
 
   const columns = versions.map(name => {
     const version = VERSIONS[name]
-    const isCurrent = name === versions[0] && name === String(currentVersion)
-    const days = isCurrent ? Math.max(0, Math.min(Number(remainingDays) || 0, version.days)) : version.days
+    const isCurrent = name === versions[0]
+    const days = start >= 0 && isCurrent ? Math.max(0, Math.min(Number(remainingDays) || 0, version.days)) : version.days
     return { name, version, isCurrent, days }
   })
 
@@ -108,6 +95,7 @@ export function saveTable({ currentVersion, remainingDays, save }) {
     key: tier.key,
     label: tier.label,
     cells: columns.map(({ version, days, isCurrent }) => {
+      if (!days) return 0
       let gems = tierGems(version, days, tier)
       if (tier.firstCharge && isCurrent) gems += firstExtra
       /** 星尘月兑换按「抽」记，直接加在抽数上（不折原石） */
@@ -123,7 +111,7 @@ export function saveTable({ currentVersion, remainingDays, save }) {
     incentives.push({
       key: track,
       label: `${track === "看播" ? "看直播打卡" : "每日开播任务"}（${pref.天数} 天）`,
-      cells: columns.map(() => toPullsText(gems)),
+      cells: columns.map(({ days }) => days ? toPullsText(gems) : "0"),
     })
   }
 
@@ -133,10 +121,11 @@ export function saveTable({ currentVersion, remainingDays, save }) {
 /**
  * 明细：某一档在一个版本里逐项拆开（`#攒抽设置` 的「计算明细」用）
  *
- * 只拆原石项，星尘另列一行抽数。
+ * 只拆原石项。表内没有逐项发奖日期，活动等固定项按整版未领估算。
  */
 export function tierBreakdown(version, days, tier) {
   const span = Math.max(0, Math.min(Number(days) || 0, Number(version.days) || 0))
+  if (!span) return []
   const items = [
     { label: "每日委托", detail: `${version.每日} × ${span} 天`, gems: version.每日 * span },
     { label: "活动", detail: `${version.活动} × 1`, gems: version.活动 },
