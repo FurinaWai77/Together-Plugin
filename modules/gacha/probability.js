@@ -210,13 +210,13 @@ export function probabilityBoard(parsed) {
       value: percentText(chance),
     })
   }
-  // 未获得也计入期望；命座按「份数 - 1」折算并下限到 0，避免小预算出现负命座。
-  const averageCopies = Math.round(result.average * 10) / 10
-  const averageConstellation = Math.max(0, Math.round((averageCopies - 1) * 10) / 10)
+  // 只有抽到角色的结果才扣除首份，因此期望扣减量是至少获得一次的概率。
+  const expected = pool === "角色" ? result.average - result.atLeast[1] : result.average
+  const average = Math.round(expected * 10) / 10
   rows.push({
     label: "平均",
     detail: "",
-    value: pool === "角色" ? `${averageConstellation} 命` : `精 ${averageCopies}`,
+    value: pool === "角色" ? `${average} 命` : `精 ${average}`,
   })
 
   const parts = [`${parsed.pulls} 抽`, `${pool}池`]
@@ -231,7 +231,9 @@ export function probabilityBoard(parsed) {
     subtitle: parts.join(" · "),
     head: ["可获得", "概率"],
     rows,
-    tip: "估算，非游戏内保证。角色按未拥有计算。",
+    tip: pool === "角色"
+      ? "估算，非游戏内保证。角色按未拥有计算，平均只计重复获得，超过 6 命仍计入。"
+      : "估算，非游戏内保证。平均从第一把起算，超过精 5 仍计入。",
     dataVersion: "社区模型",
   }
 }

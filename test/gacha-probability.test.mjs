@@ -6,7 +6,7 @@
  *   - 默认角色、零垫、小保底、**明光未知**（按长期分布加权）
  *   - 明光只对角色、命定只对武器，给错池别直接判非法
  *   - 抽数 1–1500、垫抽角色 0–89 / 武器 0–79
- *   - 目标 k 命需要 k+1 份；平均行直接展示目标份数的期望
+ *   - 目标 k 命需要 k+1 份。角色只计重复获得，武器从第一份起计。
  */
 import "./env.mjs"
 import assert from "node:assert/strict"
@@ -140,6 +140,24 @@ check("平均显示命座（下限 0），武器按精炼", () => {
   assert.deepEqual(average("1 垫89 大保底"), "0 命")
   assert.deepEqual(average("1500"), "15.2 命")
   assert.deepEqual(average("180 武器"), "精 1.7")
+})
+
+check("120 抽可能未获得角色，也可能获得多次，平均行要计入后者", () => {
+  const board = probabilityBoard(parse("#抽卡概率 120 2命"))
+  assert.equal(board.rows[0].value, "73.4%")
+  assert.equal(board.rows[1].value, "16%")
+  assert.equal(board.rows.at(-1).value, "0.2 命")
+})
+
+check("按完整精度折算命座，最后一步才取一位小数", () => {
+  const board = probabilityBoard(parse("#抽卡概率 120 垫30 明光2"))
+  assert.equal(board.rows.at(-1).value, "0.3 命")
+})
+
+check("武器从第一把开始计算精炼，保留上限之外的期望值", () => {
+  const board = probabilityBoard(parse("#抽卡概率 120 武器"))
+  assert.equal(board.rows.at(-1).value, "精 0.9")
+  assert.equal(probabilityBoard(parse("#抽卡概率 1500 武器")).rows.at(-1).value, "精 16.9")
 })
 
 check("下一金的保证要区分武器大保底和定轨", () => {
