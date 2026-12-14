@@ -210,12 +210,13 @@ export function probabilityBoard(parsed) {
       value: percentText(chance),
     })
   }
-  // 未获得也计入期望，直接用份数减一会让小预算出现负命座。
+  // 未获得也计入期望；命座按「份数 - 1」折算并下限到 0，避免小预算出现负命座。
   const averageCopies = Math.round(result.average * 10) / 10
+  const averageConstellation = Math.max(0, Math.round((averageCopies - 1) * 10) / 10)
   rows.push({
     label: "平均",
     detail: "",
-    value: averageCopies === 0 && result.average > 0 ? "不足 0.1 份" : `${averageCopies} 份`,
+    value: pool === "角色" ? `${averageConstellation} 命` : `精 ${averageCopies}`,
   })
 
   const parts = [`${parsed.pulls} 抽`, `${pool}池`]
@@ -230,7 +231,7 @@ export function probabilityBoard(parsed) {
     subtitle: parts.join(" · "),
     head: ["可获得", "概率"],
     rows,
-    tip: "估算，非游戏内保证。角色按未拥有计算，平均为本次抽到的目标份数。",
+    tip: "估算，非游戏内保证。角色按未拥有计算。",
     dataVersion: "社区模型",
   }
 }

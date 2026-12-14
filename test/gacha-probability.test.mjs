@@ -113,7 +113,7 @@ check("180 抽角色：一行一个命座，右列是拿到它的概率", () => 
     "6 命",
     "平均",
   ])
-  assert.deepEqual(board.rows.map(row => row.value), ["100%", "52.6%", "10.5%", "1.2%", "0.1%", "0%", "0%", "1.6 份"])
+  assert.deepEqual(board.rows.map(row => row.value), ["100%", "52.6%", "10.5%", "1.2%", "0.1%", "0%", "0%", "0.6 命"])
   must(board.rows.at(-1).label === "平均", "最后一行应为平均")
 })
 
@@ -131,14 +131,15 @@ check("武器池：按精炼分行", () => {
   const board = probabilityBoard(parse("#抽卡概率 180 武器"))
   must(board.subtitle.includes("武器池"), "副标题应标武器池")
   assert.deepEqual(board.rows.slice(0, 5).map(row => row.label), ["精 1", "精 2", "精 3", "精 4", "精 5"])
-  assert.deepEqual(board.rows.at(-1).value, "1.7 份")
+  assert.deepEqual(board.rows.at(-1).value, "精 1.7")
 })
 
-check("平均显示期望份数，少量抽数不显示负命座，超过满命不截断", () => {
+check("平均显示命座（下限 0），武器按精炼", () => {
   const average = args => probabilityBoard(parse(`#抽卡概率 ${args}`)).rows.at(-1).value
-  assert.deepEqual(average("1"), "不足 0.1 份")
-  assert.deepEqual(average("1 垫89 大保底"), "1 份")
-  assert.deepEqual(average("1500"), "16.2 份")
+  assert.deepEqual(average("1"), "0 命")
+  assert.deepEqual(average("1 垫89 大保底"), "0 命")
+  assert.deepEqual(average("1500"), "15.2 命")
+  assert.deepEqual(average("180 武器"), "精 1.7")
 })
 
 check("下一金的保证要区分武器大保底和定轨", () => {
