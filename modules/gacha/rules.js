@@ -34,7 +34,7 @@ export const PHASES_PER_VERSION = 2
 export const VERSIONS = {
   "7.2": {
     days: VERSION_DAYS,
-    start: "2026-11-04T11:00:00+08:00",
+    start: "2026-11-04T06:00:00+08:00",
     每日: 60,
     月卡: 90,
     纪行: 680,
@@ -56,7 +56,7 @@ export const VERSIONS = {
   },
   "7.3": {
     days: VERSION_DAYS,
-    start: "2026-12-16T11:00:00+08:00",
+    start: "2026-12-16T06:00:00+08:00",
     每日: 60,
     月卡: 90,
     纪行: 680,
@@ -78,7 +78,7 @@ export const VERSIONS = {
   },
   "7.4": {
     days: VERSION_DAYS,
-    start: "2027-01-27T11:00:00+08:00",
+    start: "2027-01-27T06:00:00+08:00",
     每日: 60,
     月卡: 90,
     纪行: 680,
