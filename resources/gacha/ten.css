@@ -194,13 +194,3 @@ body {
   white-space: nowrap;
   font-family: YS, "HYWenHei-55W", "Noto Sans CJK SC", SimHei, sans-serif;
 }
-.logo {
-  position: absolute;
-  inset: auto 65px 28px;
-  display: flex;
-  justify-content: space-between;
-  color: #e3ebfb;
-  text-shadow: 0 1px 4px #10152b;
-  font: 22px YS, sans-serif;
-  z-index: 1000;
-}

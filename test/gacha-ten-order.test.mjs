@@ -53,8 +53,9 @@ check("缺图的角色、武器仍有名称和星级，有图的卡面照常展�
   must((html.match(/sample\.webp/g) ?? []).length === 8, "正常卡面没有全部渲染")
 })
 
-check("模拟十连图标注估算口径", () => {
-  must(html.includes("估算，非游戏内保证"), "缺少模拟结果说明")
+check("模拟十连图不显示页脚（用户 2026-12-15 决定整条去除）", () => {
+  must(!html.includes('class="logo"'), "页脚应已删除")
+  must(!html.includes("估算，非游戏内保证"), "页脚里的说明也应一并删除")
 })
 
 await finish()
