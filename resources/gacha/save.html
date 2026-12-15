@@ -106,7 +106,12 @@
             {{/each}}
           </tbody>
         </table>
-        <div class="table-note">{{tip}}</div>
+        <div class="table-note">
+          {{if firstCharge && firstCharge.gems}}
+          <div>首充双倍：另有 {{firstCharge.pulls}} 抽（{{firstCharge.gems}} 原石），未计入上表；周年庆重置。</div>
+          {{/if}}
+          {{tip}}
+        </div>
       </div>
 
       <div class="card foot-card">

@@ -31,7 +31,7 @@ check("没记录过时返回出厂值，且不写盘", () => {
   must(data.schema === GACHA_SCHEMA, "schema 不对")
   assert.deepEqual(data.pink, { 粉球: 0, 原石: 0, 结晶: 0, 星辉: 0, updatedAt: 0 })
   must(data.save.跨度 === 3, "默认跨度应为 3")
-  must(data.save.激励.看播.天数 === 5 && data.save.激励.直播.天数 === 20, "激励默认天数不对")
+  must(data.save.激励.看播.天数 === 5 && data.save.激励.直播.天数 === 5, "激励默认天数不对")
   must(!fs.existsSync(userFile(QQ)), "只读不该落盘")
 })
 

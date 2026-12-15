@@ -29,7 +29,7 @@ export const defaultGacha = () => ({
     首充已氪: [],
     激励: {
       看播: { 开: false, 天数: 5 },
-      直播: { 开: false, 天数: 20 },
+      直播: { 开: false, 天数: 5 },
     },
     updatedAt: 0,
   },

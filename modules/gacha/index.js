@@ -13,7 +13,7 @@ import { saveTable } from "./income.js"
 import { PINK_KIND, clearPink, mergePink, parsePinkMessage } from "./parse.js"
 import { currentPool } from "./pool.js"
 import { PROB_KIND, parseProbabilityMessage, probabilityBoard } from "./probability.js"
-import { DATA_VERSION, VERSIONS } from "./rules.js"
+import { DATA_VERSION, VERSIONS, versionAt } from "./rules.js"
 import { SETTING_KIND, applySettings, parseSettingsMessage, settingsSummary } from "./settings.js"
 import { readTenState, remainingOf, stateOf, writeTenState } from "./sim-store.js"
 import { defaultGacha, mutateUser, readUser } from "./store.js"
@@ -72,6 +72,11 @@ async function currentPeriod(now = Date.now()) {
   const current = pickCurrent(await loadPeriods(), now)
   if (current && VERSIONS[current.version]) {
     return { version: current.version, days: remainingDays(current, now) }
+  }
+  /** 卡池数据没跟上时，按 42 天版本周期推算当期与剩余天数 */
+  const scheduled = versionAt(now)
+  if (scheduled && VERSIONS[scheduled.version]) {
+    return { version: scheduled.version, days: scheduled.remainingDays }
   }
   return { version: DATA_VERSION, days: VERSIONS[DATA_VERSION].days, fallback: true }
 }

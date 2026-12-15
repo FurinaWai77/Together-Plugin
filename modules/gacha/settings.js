@@ -12,7 +12,7 @@
  *
  * 非法输入返回 `invalid`，调用方静默（不回复）。
  */
-import { FIRST_CHARGE, MAX_INCENTIVE_DAYS, MAX_SPAN } from "./rules.js"
+import { FIRST_CHARGE, LIVE_MIN_DAYS, MAX_INCENTIVE_DAYS, MAX_SPAN } from "./rules.js"
 import { defaultGacha } from "./store.js"
 
 export const SETTING_KIND = {
@@ -114,7 +114,10 @@ export function applySettings(save, patch) {
   if (patch?.激励) {
     const { track, 开, 天数 } = patch.激励
     const current = out.激励[track] ?? base.激励[track]
-    out.激励[track] = { 开: Boolean(开), 天数: 天数 === undefined ? current.天数 : 天数 }
+    /** 直播轨开启后至少 5 天：不写天数默认 5，写少了也抬到 5 */
+    const floor = track === "直播" ? LIVE_MIN_DAYS : 0
+    const nextDays = 天数 === undefined ? Math.max(floor, current.天数 ?? floor) : Math.max(floor, 天数)
+    out.激励[track] = { 开: Boolean(开), 天数: 开 ? nextDays : 天数 === undefined ? current.天数 : nextDays }
   }
 
   out.updatedAt = Date.now()

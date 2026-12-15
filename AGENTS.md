@@ -22,7 +22,7 @@
 
 两个业务模块（coop / route）互不 import，跨模块数据一律经 `apps/` 传。
 
-`modules/gacha/` 是 0.11.1 的抽卡模块：粉球、攒抽、抽卡概率、模拟十连已挂载（`apps/gacha.js` + 9 条命令 + 用户预设 `data/gacha/users/<qq>.json`）；十连的**次数与保底状态存 Redis**（`Yz:Compass:gacha:<gid>:<qq>`，14 天过期，Redis 不在场时回落 `data/gacha/<gid>.json`）；`rules.js` 是版本收入表（当前只收录到 7.3），`model.js` 是**离线概率模型**，`pool.js` 读 miao 的当期卡池。活动四星按 `guaranteed4` 单独保底，定轨按期次和名称识别。
+`modules/gacha/` 是 0.11.2 的抽卡模块：粉球、攒抽、抽卡概率、模拟十连已挂载（`apps/gacha.js` + 9 条命令 + 用户预设 `data/gacha/users/<qq>.json`）；十连的**次数与保底状态存 Redis**（`Yz:Compass:gacha:<gid>:<qq>`，14 天过期，Redis 不在场时回落 `data/gacha/<gid>.json`）；`rules.js` 是版本收入表（当前只收录到 7.3），`model.js` 是**离线概率模型**，`pool.js` 读 miao 的当期卡池。活动四星按 `guaranteed4` 单独保底，定轨按期次和名称识别。
 
 `modules/route/` 是唯一**完全无状态**的业务模块：不读也不写 `data/`、不挂定时任务、不 import 其它模块，词条表是代码里的常量。
 

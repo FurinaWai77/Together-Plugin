@@ -71,8 +71,9 @@ export function saveData(table, currentVersion, fallback = !Object.hasOwn(VERSIO
     columns,
     rows,
     incentives,
+    firstCharge: table.firstCharge ?? { gems: 0, pulls: "0", consumed: [] },
     dataVersion: DATA_VERSION,
-    tip: "估算，非游戏内保证。每日委托和小月卡按剩余天数算，活动等固定奖励按整版未领估算。星尘按每版兑换 5 抽计，激励单列。",
+    tip: "估算，非游戏内保证。每日委托和小月卡按剩余天数算，活动等固定奖励按整版未领估算；主线/地图/商店/节庆的纠缠已直接计入抽数；首充与激励单列。",
   }
 }
 
