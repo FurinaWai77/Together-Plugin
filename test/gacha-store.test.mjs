@@ -15,7 +15,8 @@ import {
   userFile,
   writeUser,
 } from "../modules/gacha/store.js"
-import { pinkData } from "../modules/gacha/view.js"
+import { pinkData, settingsData } from "../modules/gacha/view.js"
+import { saveTable } from "../modules/gacha/income.js"
 import { createChecker, must } from "./_helper.mjs"
 
 const { check, finish } = createChecker("抽卡预设")
@@ -60,6 +61,28 @@ check("写一次之后能读回来", () => {
   const back = readUser(QQ)
   must(back.pink.粉球 === 20 && back.pink.原石 === 15000, "值没写进去")
   must(back.pink.星辉 === 0, "其余字段应保持 0")
+  clean()
+})
+
+await check("已开启直播的旧档按 5 天估算，查询与修改粉球保留原设置", async () => {
+  clean()
+  const legacy = defaultGacha()
+  legacy.save.激励 = { 看播: { 开: true, 天数: 1 }, 直播: { 开: true, 天数: 1 } }
+  assert.ok(writeUser(QQ, legacy))
+  const original = fs.readFileSync(userFile(QQ), "utf8")
+  const { save } = readUser(QQ)
+  const page = settingsData(save, { version: "7.4", days: 42 })
+  assert.equal(page.summary.find(item => item.label === "每日开播任务").value, "开启，5 天")
+  const table = saveTable({ currentVersion: "7.4", remainingDays: 42, save })
+  assert.deepEqual(table.incentives.map(row => [row.label, row.cells[0]]), [
+    ["看直播打卡（1 天）", "0.3"],
+    ["每日开播任务（5 天）", "5.3"],
+  ])
+  assert.equal(fs.readFileSync(userFile(QQ), "utf8"), original)
+  await mutateUser(QQ, data => { data.pink.粉球 = 10 })
+  const stored = JSON.parse(fs.readFileSync(userFile(QQ), "utf8"))
+  assert.equal(stored.pink.粉球, 10)
+  assert.equal(stored.save.激励.直播.天数, 1)
   clean()
 })
 

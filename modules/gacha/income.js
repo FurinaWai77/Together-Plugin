@@ -18,6 +18,7 @@ import {
   VERSION_ORDER,
   VERSIONS,
   festivalsIn,
+  incentiveDays,
 } from "./rules.js"
 
 /** 一抽的价格 */
@@ -122,10 +123,11 @@ export function saveTable({ currentVersion, remainingDays, save }) {
   for (const track of ["看播", "直播"]) {
     const pref = save?.激励?.[track]
     if (!pref?.开) continue
-    const gems = incentiveGems(track, pref.天数)
+    const activeDays = incentiveDays(track, pref.天数)
+    const gems = incentiveGems(track, activeDays)
     incentives.push({
       key: track,
-      label: `${track === "看播" ? "看直播打卡" : "每日开播任务"}（${pref.天数} 天）`,
+      label: `${track === "看播" ? "看直播打卡" : "每日开播任务"}（${activeDays} 天）`,
       cells: columns.map(({ days }) => days ? toPullsText(gems) : "0"),
     })
   }
@@ -184,18 +186,18 @@ export function tierBreakdown(version, days, tier) {
   if (version.主线章数) {
     items.push({
       label: "主线任务",
-      detail: `${STORY.gems} × ${version.主线章数} 章 + ${STORY.pulls * version.主线章数} 纠缠`,
+      detail: `${STORY.gems} 原石 × ${version.主线章数} 章 + ${STORY.pulls * version.主线章数} 纠缠`,
       gems: STORY.gems * version.主线章数,
       pulls: STORY.pulls * version.主线章数,
     })
   }
   if (version.地图块数) {
-    items.push({ label: "地图探索", detail: `${MAP.pulls} × ${version.地图块数} 块`, gems: 0, pulls: MAP.pulls * version.地图块数 })
+    items.push({ label: "地图探索", detail: `${MAP.pulls} 纠缠 × ${version.地图块数} 块`, gems: 0, pulls: MAP.pulls * version.地图块数 })
   }
   if (version.商店期数 && version.商店) {
     items.push({
       label: "商店兑换",
-      detail: `${version.商店} × ${version.商店期数} 期`,
+      detail: `${version.商店} 纠缠 × ${version.商店期数} 期`,
       gems: 0,
       pulls: version.商店 * version.商店期数,
     })

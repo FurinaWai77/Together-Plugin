@@ -12,8 +12,9 @@ import { pathToFileURL } from "node:url"
 import path from "node:path"
 import { botRoot } from "../../components/constants.js"
 import { log } from "../../components/logger.js"
+import { gameDay } from "../../components/time.js"
 
-export const DAY_MS = 86_400_000
+export { DAY_MS } from "../../components/time.js"
 
 /** miao 的卡池文件（绝对路径） */
 export const poolFile = () => path.join(botRoot(), "plugins", "miao-plugin", "resources", "meta-gs", "info", "pool.js")
@@ -58,9 +59,6 @@ export function pickCurrent(periods, now) {
     to: Math.max(...rows.map(row => row.to)),
   }
 }
-
-/** 上海时间 04:00 换日，相对 UTC 偏移 8 小时再扣 4 小时。 */
-const gameDay = timestamp => Math.floor((timestamp + 4 * 3_600_000) / DAY_MS)
 
 /** 当前游戏日和截止日都有日常可领，同一天只算一次。 */
 export function remainingDays(period, now) {

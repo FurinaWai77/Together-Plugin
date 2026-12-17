@@ -93,8 +93,8 @@ export function settingsData(save, current) {
   const tier = TIERS.find(item => item.key === "both")
   const items = tierBreakdown(version, days, tier).map(item => ({
     label: item.label,
-    detail: `${item.detail} = ${item.gems} 原石`,
-    pulls: String(toPulls(item.gems)),
+    detail: item.pulls ? item.detail : `${item.detail} = ${item.gems} 原石`,
+    pulls: String(toPulls(item.gems) + (item.pulls ?? 0)),
   }))
 
   return {
@@ -112,7 +112,7 @@ export function settingsData(save, current) {
       "#攒抽设置 重置",
     ],
     dataVersion: DATA_VERSION,
-    tip: "估算，非游戏内保证。活动等固定奖励按整版未领估算，星尘按每版兑换 5 抽计，不读取实际余额。",
+    tip: `估算，非游戏内保证。固定奖励按整版未领估算。商店每期 ${version.商店} 抽，共 ${version.商店期数} 期，不读取实际余额。明细逐项折算整抽，总表先合并原石再折算。`,
   }
 }
 

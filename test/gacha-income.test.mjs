@@ -59,6 +59,22 @@ check("按 42 天周期排版本：7.3 起算，7.4 顺延", () => {
   must(next.version === "7.4", `2027-01-27 应为 7.4，实际 ${next.version}`)
 })
 
+check("缺少日历时上海时间 04:00 扣一天，换版仍等到 06:00", () => {
+  for (const [time, version, days] of [
+    ["2026-12-17 03:59:59", "7.3", 42],
+    ["2026-12-17 04:00:00", "7.3", 41],
+    ["2026-12-17 05:59:59", "7.3", 41],
+    ["2026-12-17 06:00:00", "7.3", 41],
+    ["2027-01-27 03:59:59", "7.3", 1],
+    ["2027-01-27 04:00:00", "7.3", 0],
+    ["2027-01-27 05:59:59", "7.3", 0],
+    ["2027-01-27 06:00:00", "7.4", 42],
+  ]) {
+    const current = versionAt(parsePoolTime(time))
+    assert.deepEqual([current.version, current.remainingDays], [version, days], time)
+  }
+})
+
 check("节庆：版本窗口内落到春节/周年庆才计", () => {
   const seven3 = festivalsIn(VERSIONS["7.3"])
   const seven4 = festivalsIn(VERSIONS["7.4"])
@@ -209,6 +225,24 @@ check("明细拆项：原石项与纠缠项都在", () => {
   must(items.find(i => i.label === "主线任务").pulls === 2, "主线应给 2 纠缠")
   must(items.find(i => i.label === "大月卡（纪行）").gems === 680, "纪行原石应为 680")
   must(items.find(i => i.label === "大月卡（纪行）").pulls === 4, "纪行应给 4 纠缠")
+})
+
+check("设置明细计入全部纠缠，商店按期数说明", () => {
+  const page = settingsData(base, { version: "7.4", days: 42 })
+  for (const [label, pulls] of [
+    ["地图探索", "25"],
+    ["商店兑换", "10"],
+    ["大月卡（纪行）", "8"],
+    ["海灯节", "20"],
+  ]) {
+    const row = page.items.find(item => item.label === label)
+    assert.equal(row.pulls, pulls, label)
+    assert.match(row.detail, /纠缠/)
+    assert.doesNotMatch(row.detail, /= .*原石/)
+  }
+  assert.match(page.tip, /商店每期 5 抽，共 2 期/)
+  const previous = settingsData(base, { version: "7.3", days: 42 })
+  assert.equal(previous.items.find(item => item.label === "主线任务").pulls, "5")
 })
 
 check("设置解析：首充、激励、跨度、重置", () => {

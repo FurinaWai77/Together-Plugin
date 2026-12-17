@@ -13,6 +13,9 @@ const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
 export const DAY_MS = 24 * HOUR_MS
 
+/** 原神游戏日从上海时间 04:00 开始。 */
+export const gameDay = timestamp => Math.floor((timestamp + TZ_OFFSET - 4 * HOUR_MS) / DAY_MS)
+
 /** 当前时刻（毫秒）。做成函数是为了套件能注入固定时间 */
 export const nowMs = () => Date.now()
 

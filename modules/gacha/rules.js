@@ -9,6 +9,8 @@
  * 游戏版本更新时只改这张表；未来版本只需补「是否更新地图 / 是否有主线」。
  */
 
+import { DAY_MS, gameDay } from "../../components/time.js"
+
 /** 版本列的上限（`#攒抽设置 跨度` 只能在这个范围内调） */
 export const MAX_SPAN = 3
 
@@ -177,6 +179,9 @@ export const MAX_INCENTIVE_DAYS = 40
 /** 直播轨开启后的最低天数（用户 2026-12-15 定：只要开启至少 5 天） */
 export const LIVE_MIN_DAYS = 5
 
+/** 旧档只在计算和展示时应用最低天数，避免修改粉球时顺带改写直播设置。 */
+export const incentiveDays = (track, days) => track === "直播" ? Math.max(LIVE_MIN_DAYS, days) : days
+
 /**
  * 按日期推版本：锚点 7.3 开池时间 + 42 天一个版本
  *
@@ -187,12 +192,13 @@ export function versionAt(now = Date.now()) {
   const anchor = Date.parse(VERSIONS["7.3"].start)
   if (!Number.isFinite(anchor)) return null
   const diff = now - anchor
-  const offset = Math.floor(diff / (VERSION_DAYS * 86_400_000))
+  const offset = Math.floor(diff / (VERSION_DAYS * DAY_MS))
   const [major, minor] = "7.3".split(".").map(Number)
   const version = `${major}.${minor + offset}`
-  const start = anchor + offset * VERSION_DAYS * 86_400_000
-  const end = start + VERSION_DAYS * 86_400_000 - 1
-  const remainingDays = Math.max(0, Math.ceil((end - now) / 86_400_000))
+  const start = anchor + offset * VERSION_DAYS * DAY_MS
+  const end = start + VERSION_DAYS * DAY_MS - 1
+  // 06:00 开池，04:00 换日。换版前两小时旧版的 42 个游戏日已经结束。
+  const remainingDays = Math.max(0, VERSION_DAYS - (gameDay(now) - gameDay(start)))
   return { version, start, end, remainingDays }
 }
 
